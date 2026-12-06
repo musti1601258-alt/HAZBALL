@@ -1367,7 +1367,7 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
 </div></div>
     <script>
         const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
 
         // 1. 6 ÜLKE & 6 LİG VERİTABANI
         const DOMESTIC_LEAGUES = {
@@ -10728,7 +10728,7 @@ function stepPhysics() {
                     applyPlayerInput(p, ix, iy, triggerKick, stad);
                     if (p.kickActive && Math.hypot(ball.x - p.x, ball.y - p.y) <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH) {
                         executeKick(p, 1.0);
-                        if (!kickoffActive || p.team === kickoffTeam) { kickConsumed = true; p.kickActive = false; }
+                        if (!kickoffActive || p.team === kickoffTeam) { kickConsumed = true; kickTapFrames = 0; p.kickActive = false; }
                     }
                     }
                 } else if (p.isRemote && stad.fifa) {
@@ -11553,7 +11553,29 @@ function stepPhysics() {
             ctx.drawImage(tnLayer, -W / 2, -H / 2, W, H);
         }
 
+        // Formalar her karede baştan çizilmez: bir kez hazırlanıp resim olarak basılır (telefonda çok daha hafif)
+        const formaOnbellek = new Map();
+        if (document.fonts) {
+            document.fonts.ready.then(() => formaOnbellek.clear());
+            if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => formaOnbellek.clear());
+        }
         function drawJersey(p, club) {
+            const S = Math.max(1, Math.min(6, Math.ceil(ctx.getTransform().a * 2) / 2));
+            const half = PLAYER_RADIUS + 3;
+            const key = [club.primary, club.secondary, club.flat ? 1 : 0, p.number, PLAYER_RADIUS, S].join('|');
+            let c = formaOnbellek.get(key);
+            if (!c) {
+                if (formaOnbellek.size > 150) formaOnbellek.clear();
+                c = document.createElement('canvas');
+                c.width = c.height = Math.ceil(half * 2 * S);
+                const g = c.getContext('2d');
+                g.scale(S, S);
+                paintJersey(g, { x: half, y: half, number: p.number }, club);
+                formaOnbellek.set(key, c);
+            }
+            ctx.drawImage(c, p.x - half, p.y - half, c.width / S, c.height / S);
+        }
+        function paintJersey(ctx, p, club) {
             const R = PLAYER_RADIUS, TAU = Math.PI * 2;
             ctx.save();
             ctx.beginPath();
@@ -12993,8 +13015,8 @@ function stepPhysics() {
 
         function jkLoop(now) {
             if (!jk.on) return;
-            jk.acc += Math.min(50, now - jk.last); jk.last = now;
-            while (jk.acc >= 1000 / 60) {
+            jk.acc += frameDelta(now - jk.last); jk.last = now;
+            while (jk.acc >= 1000 / 60 - 0.01) {
                 jk.acc -= 1000 / 60; jk.tick++;
                 if (jk.role === 'client') {
                     jkNetStep();
@@ -13088,7 +13110,7 @@ function stepPhysics() {
                 const stad = STADIUMS[settings.stadium] || {}, gx = stad.pitchW / 2, gy = stad.goalH / 2 + 24;
                 window.hzJoyFade(!stad.sniper && !stad.tennis && (hits(gx - 70, -gy, gx + stad.goalDepth, gy) || hits(-gx - stad.goalDepth, -gy, -gx + 70, gy)));
             } catch (_) {}
-        }, 90);
+        }, 250);
         setInterval(() => {
             try {
                 const ids = ['touch-kick-btn', 'touch-pass-btn', 'touch-tackle-btn', 'touch-switch-btn'];
@@ -13104,7 +13126,7 @@ function stepPhysics() {
                     b.style.transition = 'opacity .18s'; b.style.opacity = cov ? '0.34' : '';
                 });
             } catch (_) {}
-        }, 90);
+        }, 250);
         function jkOpen(role) {
             jkBuild();
             cancelAnimationFrame(jk.raf);
@@ -14597,7 +14619,7 @@ function stepPhysics() {
                         toggleMatchPause();
                     }
                 }
-                if (!keys[e.code] && ['Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) kickTapFrames = 7;
+                if (!keys[e.code] && ['Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { kickTapFrames = 7; kickConsumed = false; }
                 if (!keys[e.code] && !e.repeat && matchState !== 'LOBBY') {
                     if (YZ_PASS_KEYS.includes(e.code)) yzSeq.p++;
                     if (YZ_SHOT_KEYS.includes(e.code)) yzSeq.s++;
@@ -14747,7 +14769,7 @@ function stepPhysics() {
             document.addEventListener('visibilitychange', () => { if (document.hidden) resetJoystick(); });
             resetJoystick();
 
-            kickBtn.addEventListener('touchstart', (e) => { e.preventDefault(); yzSeq.s++; kickButtonDown = true; kickTapFrames = 7; kickBtn.classList.add('down'); }, { passive: false });
+            kickBtn.addEventListener('touchstart', (e) => { e.preventDefault(); yzSeq.s++; kickButtonDown = true; kickConsumed = false; kickTapFrames = 7; kickBtn.classList.add('down'); }, { passive: false });
             kickBtn.addEventListener('touchend', (e) => { e.preventDefault(); kickButtonDown = false; kickBtn.classList.remove('down'); }, { passive: false });
             kickBtn.addEventListener('touchcancel', () => { kickButtonDown = false; kickBtn.classList.remove('down'); });
             const passBtn = document.getElementById('touch-pass-btn');
@@ -14759,7 +14781,7 @@ function stepPhysics() {
         }
 
         function handleResize() {
-            const dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.75 : 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2);
             canvas.width = Math.floor(window.innerWidth * dpr);
             canvas.height = Math.floor(window.innerHeight * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -14769,10 +14791,22 @@ function stepPhysics() {
         let accumulator = 0;
         const FIXED_DT = 1000 / 60;
 
+        // Kare süresi sabitleyici: iPhone Safari kare zamanını yuvarlayıp oynattığı için (16/17 ms)
+        // bazı karelerde 0, bazılarında 2 fizik adımı çalışıp takılma yapıyordu. Ekran hızına kilitler.
+        const frameClock = { avg: FIXED_DT };
+        function frameDelta(raw) {
+            raw = Math.max(0, Math.min(50, raw));
+            if (raw > 4) frameClock.avg += (raw - frameClock.avg) * 0.05;
+            for (const t of [FIXED_DT / 2, FIXED_DT, FIXED_DT * 2]) {   // 120 / 60 / 30 Hz
+                if (Math.abs(frameClock.avg - t) < t * 0.04 && Math.abs(raw - t) < t * 0.4) return t;
+            }
+            return raw;
+        }
+
         function mainLoop(now = performance.now()) {
-            accumulator += Math.max(0, Math.min(50, now - lastLoopTime)) * slowMoFactor;
+            accumulator += frameDelta(now - lastLoopTime) * slowMoFactor;
             lastLoopTime = now;
-            while (accumulator >= FIXED_DT) {
+            while (accumulator >= FIXED_DT - 0.01) {
                 stepPhysics();
                 syncOnlineNetwork();
                 accumulator -= FIXED_DT;
