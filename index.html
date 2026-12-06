@@ -15426,7 +15426,8 @@ window.HZ_SFX={tribun:"SUQzBAAAAAAAN1RQRTEAAAAKAAADQXVkaW9MYWIAVFNTRQAAAA8AAANMY
 <script>
 // Ölçüm göstergesi: yalnızca adresin sonuna ?fps eklenince görünür
 (function () {
-    if (!/[?&]fps/.test(location.search)) return;
+    var q = location.search; try { q += window.top.location.search; } catch (e) {}
+    if (!/[?&]fps/.test(q)) return;
     var d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:99999;background:#000c;color:#0f0;font:700 12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
     document.body.appendChild(d);
