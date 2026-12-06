@@ -20,6 +20,7 @@
             var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
             if (!(coarse && h > w && w <= 700)) return;
             var src = location.href.split('#')[0].replace(/\?.*$/, '') + '?hzframe=1';
+            if (location.search.length > 1) src += '&' + location.search.slice(1); // ?fps gibi ekler çerçeveye de geçsin, eski kopya açılmasın
             // Sayfanın kalanı <plaintext> ile yutulur; yalnızca döndürülmüş çerçeve çalışır
             document.write('<style>html,body{margin:0;width:100%;height:100%;background:#0b1626;overflow:hidden}' +
                 '#hzf{position:fixed;left:0;top:0;border:0;transform-origin:0 0;background:#0b1626}plaintext{display:none}</style></head><body>' +
@@ -435,7 +436,7 @@ table.standings-table{width:100%;border-collapse:collapse;font-size:.8rem;text-a
 .pause-head{display:flex;align-items:center;justify-content:center;gap:8px}
 .pause-head h3{flex:1;text-align:left}
 .pause-ico{width:40px;height:40px;flex:none;padding:0;font-size:1.05rem}
-#center-banner{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.75);z-index:35;pointer-events:none;opacity:0;text-align:center;white-space:nowrap;font:900 italic clamp(1.5rem,4.6vw,3.4rem) var(--display);text-transform:uppercase;text-shadow:0 4px 0 #000,0 10px 28px #000;transition:.25s cubic-bezier(.17,.88,.32,1.27)}
+#center-banner{position:fixed;top:30%;left:50%;transform:translate(-50%,-50%) scale(.75);z-index:35;pointer-events:none;opacity:0;text-align:center;white-space:nowrap;font:900 italic clamp(1.5rem,4.6vw,3.4rem) var(--display);text-transform:uppercase;text-shadow:0 4px 0 #000,0 6px 8px #0008;will-change:transform,opacity;transition:opacity .2s,transform .25s cubic-bezier(.17,.88,.32,1.27)}
 #center-banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner-sub{display:block;font:700 clamp(.9rem,2.3vw,1.2rem) var(--body);font-style:normal;text-transform:none;color:#fff}
 #replay-badge{position:fixed;top:calc(50px + var(--sat));left:50%;transform:translateX(-50%);z-index:46;pointer-events:auto;cursor:pointer;background:#d6293a;border-radius:99px;padding:6px 14px;font:800 .95rem var(--display);white-space:nowrap}
@@ -444,6 +445,21 @@ table.standings-table{width:100%;border-collapse:collapse;font-size:.8rem;text-a
 #emote-toggle{pointer-events:auto;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(11,22,38,.85);font-weight:700;font-size:.8rem}
 #emote-list{display:none;gap:5px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(60vw,440px)}
 #emote-bar.open #emote-list{display:flex}#emote-bar.yz{left:calc(8px + var(--sal));bottom:auto;top:calc(8px + var(--sat,0px));transform:none;flex-direction:column;align-items:flex-start}
+.emote-tabs{display:flex;gap:6px;pointer-events:none}#praise-toggle{pointer-events:auto;height:34px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:rgba(11,22,38,.85);font-weight:700;font-size:.8rem}
+#emote-toggle{border-color:rgba(251,146,60,.7)}#praise-toggle{border-color:rgba(74,222,128,.7)}
+#praise-list{display:none;gap:5px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:min(60vw,440px)}
+#emote-bar.open-p #praise-list{display:flex}
+.emote-btn.praise{background:#bbf7d0}.emote-btn.taunt{background:#fff}
+/* Telefon / dar ekran: sol üst köşe, küçük ve yarı saydam; kelimeler 2x2 ızgarada */
+@media (pointer:coarse),(max-width:900px){
+#emote-bar,#emote-bar.yz{left:calc(8px + var(--sal));bottom:auto;top:calc(6px + var(--sat,0px));transform:none;flex-direction:column;align-items:flex-start;gap:5px}
+.emote-tabs{gap:5px}
+#emote-toggle,#praise-toggle{height:28px;padding:0 10px;font-size:.68rem;letter-spacing:.01em;white-space:nowrap;background:rgba(11,22,38,.55)}
+#emote-list,#praise-list{max-width:none;gap:4px;justify-content:flex-start}
+#emote-bar.open #emote-list,#emote-bar.open-p #praise-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(206px,46vw)}
+#emote-bar .emote-btn{height:28px;padding:0 6px;font-size:.68rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.94}
+}
+@media (max-height:380px) and (pointer:coarse){#emote-toggle,#praise-toggle{height:26px}#emote-bar .emote-btn{height:26px}}
 .emote-btn{pointer-events:auto;height:36px;padding:0 12px;border:0;border-radius:99px;background:#fff;color:#0b1626;font-weight:700;font-size:.8rem}
 
 #touch-controls{display:none;position:fixed;inset:0;z-index:40;pointer-events:none}#touch-controls.jk{z-index:5002}#touch-controls.jk #touch-kick-btn,#touch-controls.jk #touch-switch-btn{display:none!important}#joy-base{transition:opacity .18s}
@@ -460,6 +476,7 @@ table.standings-table{width:100%;border-collapse:collapse;font-size:.8rem;text-a
 .sw-ring.on{display:block}
 .sw-ring i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;line-height:18px;text-align:center;font-style:normal;font-size:14px;color:rgba(255,255,255,.6);text-shadow:0 1px 3px #000}
 .sw-ring i.hot{color:#22d3ee;font-size:20px;filter:drop-shadow(0 0 4px #22d3ee)}
+#touch-controls.pen #touch-kick-btn{display:none!important}
 #touch-kick-btn:active,#touch-kick-btn.down{transform:scale(.92);background:#fff}
 #touch-pass-btn,#touch-tackle-btn{display:none;position:fixed;border-radius:50%;pointer-events:auto;touch-action:none;border:3px solid #fff}
 #touch-controls.yz{--yb:78px;--yg:12px;--yr:calc(18px + var(--sar));--yd:calc(16px + var(--sab))}
@@ -808,6 +825,7 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
 #touch-controls #touch-switch-btn.armed{background:rgba(34,211,238,.75)!important}
 #touch-controls #touch-kick-btn.down,#touch-controls #touch-pass-btn.down,#touch-controls #touch-tackle-btn.down{background:rgba(255,255,255,.85)!important;color:#111!important;text-shadow:none;opacity:1!important}
 #touch-controls #touch-switch-btn:active{background:rgba(255,255,255,.85)!important;color:#0b1626!important;text-shadow:none;opacity:1!important}
+#touch-controls.tv-cam #joy-base,#touch-controls.tv-cam #joy-knob{opacity:.28!important;transition:opacity .2s}#touch-controls.tv-cam #touch-kick-btn,#touch-controls.tv-cam #touch-pass-btn,#touch-controls.tv-cam #touch-tackle-btn,#touch-controls.tv-cam #touch-switch-btn{opacity:.3!important;transition:opacity .2s}
 /* Yaso Arena: DEĞİŞ tuşu biraz sağ alta (içeri) kaydırıldı */
 #touch-controls.yz #touch-switch-btn{right:calc(var(--yr) + var(--yB) + var(--yg) + (var(--yB) - var(--ys))/2 - 22px);bottom:calc(var(--yd) + var(--yB) + var(--yg) - 7px)}
 </style>
@@ -858,7 +876,7 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
 </style>
 <div id="center-banner"><span id="banner-main"></span><span id="banner-sub"></span></div>
 <div id="replay-badge" class="hidden">● Gol tekrarı <span>Geç</span></div>
-<div id="emote-bar" class="hidden"><button id="emote-toggle">💬 Laf at</button><div id="emote-list"><button class="emote-btn" data-emote="şaşo agg">şaşo agg</button><button class="emote-btn" data-emote="nabuyon agg">nabuyon agg</button><button class="emote-btn" data-emote="helaall">helaall</button><button class="emote-btn" data-emote="domaldinhoo">domaldinhoo</button></div></div>
+<div id="emote-bar" class="hidden"><div class="emote-tabs"><button id="emote-toggle">💬 Laf at</button><button id="praise-toggle">👏 Öv</button></div><div id="emote-list"><button class="emote-btn taunt" data-emote="şaşo agg">şaşo agg</button><button class="emote-btn taunt" data-emote="nabuyon agg">nabuyon agg</button><button class="emote-btn taunt" data-emote="kâmil herif">kâmil herif</button><button class="emote-btn taunt" data-emote="domaldinhoo">domaldinhoo</button></div><div id="praise-list"><button class="emote-btn praise" data-emote="UUİİİYYY">UUİİİYYY</button><button class="emote-btn praise" data-emote="UUUFFFF">UUUFFFF</button><button class="emote-btn praise" data-emote="helaall">helaall</button><button class="emote-btn praise" data-emote="iyilik iyiydir">iyilik iyiydir</button></div></div>
 <div id="touch-controls">
         <div id="joy-zone"></div>
         <div id="joy-base">
@@ -913,7 +931,7 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
                             <button class="opt-btn active" data-val="180">3 dk</button>
                             <button class="opt-btn" data-val="300">5 dk</button>
                         </div></div>
-    <div class="setting-group"><div class="setting-label"><span>Rakip zekâsı</span><span class="diff-desc" id="diff-desc-text">Dengeli hücum, paslaşma ve savunma</span></div><div class="option-row" id="opt-diff">
+    <div class="setting-group"><div class="setting-label"><span>Rakip zekâsı</span><span class="diff-desc" id="diff-desc-text">Hızlı verkaç, köşe şutları ve tam savunma</span></div><div class="option-row" id="opt-diff">
                         <button class="opt-btn" data-val="rookie">Acemi</button>
                         <button class="opt-btn" data-val="amateur">Amatör</button>
                         <button class="opt-btn active" data-val="pro">Pro</button>
@@ -971,6 +989,11 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
                             <span class="stad-preview-strip" style="background:linear-gradient(90deg,#12805c 0 12%,#2563c9 12% 49%,#fff 49% 51%,#2563c9 51% 88%,#12805c 88%);box-shadow:inset 0 3px 0 #05070c,inset 0 -3px 0 #05070c;"></span>
                             <strong>Tenis Kortu</strong>
                             <span style="font-size:0.69rem; color:#94a3b8;">1v1 / 2v2 • Süreli • Kesikli çizgiyi geçen top sayı</span>
+                        </button>
+                        <button class="stad-card" data-val="chaos">
+                            <span class="stad-preview-strip" style="background:linear-gradient(90deg,#f97316,#d946ef 35%,#38bdf8 65%,#facc15);"></span>
+                            <strong>Kaos Maçı</strong>
+                            <span style="font-size:0.69rem; color:#94a3b8;">1v1 - 3v3 • Rastgele olaylar • Online'da eğlenceli</span>
                         </button>
                         <button class="stad-card" data-val="penalty">
                             <span class="stad-preview-strip" style="background:radial-gradient(circle at 72% 50%,#fff 0 3px,transparent 4px),linear-gradient(90deg,#468f44 0 70%,#fff 70% 71.5%,#4f9a4b 71.5%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);"></span>
@@ -1038,7 +1061,7 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
     <div class="pane-title">Yaso Kupası</div><p class="hint">8 takım • tek maç elemeli • çeyrek final, yarı final, final. Yaso Arena fiziğiyle oynanır, diğer maçlar tabloda görünür. Her yeni turnuvada kura yeniden çekilir.</p>
     <button type="button" class="primary-btn" id="yk-open">KUPAYA GİT</button></div>
    <div class="panel"><span class="stad-preview-strip" style="background:radial-gradient(circle at 50% 50%,transparent 0 8px,#00F5D4 9px 11px,transparent 12px),linear-gradient(90deg,#FF9E00 0 2.5%,transparent 2.5% 49.2%,#00F5D4 49.2% 50.8%,transparent 50.8% 97.5%,#FF9E00 97.5%),repeating-linear-gradient(90deg,#130926 0 6.25%,#211538 6.25% 12.5%);box-shadow:inset 0 0 0 2px #FF2A85,0 0 10px rgba(255,42,133,.5);"></span>
-    <div class="pane-title">Yaso VenaWhite Arena</div><p class="hint">5v5 • <b>Özel oyun fiziği:</b> PAS tuşu baktığın yöndeki arkadaşının ayağına, ŞUT tuşu kaleye, KAY tuşu top çalar. Online için: Online → Oda kur → Saha → Özel Mapler.</p>
+    <div class="pane-title">Yaso VenaWhite Arena</div><p class="hint">5v5 • <b>Özel oyun fiziği:</b> PAS tuşu baktığın yöndeki arkadaşının ayağına, ŞUT tuşu kaleye, KAY tuşu top çalar. Bilgisayarda: yön = ok tuşları • A = kay • S = pas • D = şut • Q = adam değiştir. Online için: Online → Oda kur → Saha → Özel Mapler.</p>
     <button type="button" class="primary-btn" id="fun-yaso">OYNA</button></div>
    <div class="panel"><span class="stad-preview-strip" style="background:linear-gradient(90deg,#555 36%,#19e6c8 37% 40%,#555 41% 49%,#ff00e6 49% 51%,#555 51% 59%,#19e6c8 60% 63%,#555 64%);"></span>
     <div class="pane-title">Sniper Map</div><p class="hint">1v1 • 3 kale • 3 golü atan kazanır. Takımlar Hızlı maçtaki seçimindir.</p>
@@ -1052,12 +1075,19 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
     <div class="setting-label"><span>Kadro</span></div><div class="option-row" id="fun-tn-size"><button type="button" class="opt-btn active" data-val="1">1v1</button><button type="button" class="opt-btn" data-val="2">2v2</button></div>
     <div class="setting-label"><span>Süre</span></div><div class="option-row" id="fun-tn-time"><button type="button" class="opt-btn" data-val="60">1 dk</button><button type="button" class="opt-btn" data-val="120">2 dk</button><button type="button" class="opt-btn active" data-val="180">3 dk</button><button type="button" class="opt-btn" data-val="300">5 dk</button></div>
     <button type="button" class="primary-btn" id="fun-tennis">OYNA</button></div>
+   <div class="panel"><span class="stad-preview-strip" style="background:linear-gradient(90deg,#f97316,#d946ef 35%,#38bdf8 65%,#facc15);"></span>
+    <div class="pane-title">Kaos Maçı</div><p class="hint">Normal maç, ama her 15-20 saniyede rastgele bir olay çıkar: top devleşir ya da küçülür, vuruşlar roket olur, kontroller ters döner, zemin kayar, herkes turbo olur. Her olay 10 saniye sürer. Arkadaşlarınla online oda kurup oynamak için Online bölümünden sahayı Kaos Maçı seç.</p>
+    <div class="setting-label"><span>Kadro</span></div><div class="option-row" id="fun-ch-size"><button type="button" class="opt-btn active" data-val="1">1v1</button><button type="button" class="opt-btn" data-val="2">2v2</button><button type="button" class="opt-btn" data-val="3">3v3</button></div>
+    <button type="button" class="primary-btn" id="fun-chaos">OYNA</button></div>
    <div class="panel"><span class="stad-preview-strip" style="background:radial-gradient(circle at 72% 50%,#fff 0 3px,transparent 4px),linear-gradient(90deg,#468f44 0 70%,#fff 70% 71.5%,#4f9a4b 71.5%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);"></span>
     <div class="pane-title">Penaltı Atışları</div><p class="hint">Top hep penaltı noktasında. Her turda takımlardan biri atar, diğer takımdan biri kaleye geçer; sonra roller tersine döner. Kalan oyuncular ceza sahası dışında izler, içine giremez. Eşitlikte, eşitlik bozulana kadar atışlar sürer.</p>
     <div class="setting-label"><span>Kadro</span></div><div class="option-row" id="fun-pn-size"><button type="button" class="opt-btn active" data-val="1">1v1</button><button type="button" class="opt-btn" data-val="2">2v2</button><button type="button" class="opt-btn" data-val="3">3v3</button><button type="button" class="opt-btn" data-val="4">4v4</button><button type="button" class="opt-btn" data-val="5">5v5</button></div>
     <div class="setting-label"><span>Maç şekli</span></div><div class="option-row" id="fun-pn-mode" style="flex-wrap:wrap"><button type="button" class="opt-btn" data-val="s3">3 atış</button><button type="button" class="opt-btn active" data-val="s5">5 atış</button><button type="button" class="opt-btn" data-val="s10">10 atış</button><button type="button" class="opt-btn" data-val="w3">İlk 3 gol</button><button type="button" class="opt-btn" data-val="w5">İlk 5 gol</button><button type="button" class="opt-btn" data-val="w7">İlk 7 gol</button><button type="button" class="opt-btn" data-val="w10">İlk 10 gol</button></div>
     <p class="hint" id="fun-pn-desc"></p>
     <button type="button" class="primary-btn" id="fun-penalty">OYNA</button></div>
+   <div class="panel"><span class="stad-preview-strip" style="background:linear-gradient(90deg,#0a0f1e,#212a42 25%,#4ad8ff 26% 28%,#212a42 29% 70%,#ffd23f 71% 73%,#212a42 74%);"></span>
+    <div class="pane-title">Koşu Yarışı</div><p class="hint">12 koşucu • 3 tur • dikey pist. Herkes kendi yuvasında başlar, 5 saniyelik geri sayımdan sonra yarış başlar. 3 turu ilk bitiren kazanır, diğerleri bitiriş süreleriyle üstte sıralanır. Bilgisayarda: WASD / ok tuşları = koş, Shift / Boşluk = sprint, Esc = duraklat. Telefonda: ekrana dokunup sürükle, ⚡ ile sprint.</p>
+    <button type="button" class="primary-btn" id="fun-race">OYNA</button></div>
   </div>
  </div>
  <div id="online-section" class="hidden">
@@ -2050,7 +2080,7 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
 
         const STADIUMS = {
             classic: {
-                name: 'Klasik Yeşil',
+                name: 'Klasik Yeşil', ballDamping: 0.989,   // ortadan düz vuruş kaleye ulaşır (HaxBall gibi)
                 pitchW: 860, pitchH: 410, goalH: 126, goalDepth: 50,
                 apronX: 56, apronY: 46,
                 grassA: '#5f8d4e', grassB: '#558045', apronColor: '#436937',
@@ -2222,14 +2252,75 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
             lineColor: 'rgba(240,250,235,0.95)', dynamicCam: false,
             spotX: 150, boxX: 270, boxH: 175, zoneX: 0, zoneR: 190
         };
+        // KAOS MAÇI: Klasik Yeşil sahası, her 15-20 sn'de rastgele bir olay çıkar (10 sn sürer). Olayı kurucu seçer, online'da STATE paketiyle herkese gider.
+        STADIUMS.chaos = Object.assign({}, STADIUMS.classic, { name: 'Kaos Maçı', chaos: true, maxTeam: 3 });
+        const CHAOS_EVENTS = [null,
+            { name: 'TOP DEVLEŞTİ', sub: 'Koca bir balon oldu!', color: '#f97316' },
+            { name: 'TOP MİNİK', sub: 'Gözle zor görünüyor!', color: '#22d3ee' },
+            { name: 'ROKET TOP', sub: 'Her vuruş roket gibi!', color: '#ef4444' },
+            { name: 'KONTROLLER TERS', sub: 'Herkesin tuşları ters döndü!', color: '#d946ef' },
+            { name: 'KAYAN ZEMİN', sub: 'Buz gibi kaygan!', color: '#38bdf8' },
+            { name: 'TURBO OYUNCULAR', sub: 'Herkes çok hızlı!', color: '#facc15' },
+            { name: 'KALELER DARALDI', sub: 'Gol atmak çok zorlaştı!', color: '#fb7185' },
+            { name: 'DEV KALELER', sub: 'Kaleler kocaman, gol yağacak!', color: '#4ade80' },
+            { name: 'ÇAMUR ZEMİN', sub: 'Herkes ağır ağır koşuyor!', color: '#a16207' },
+            { name: 'ZIPKIN TOP', sub: 'Duvardan duvara sekiyor!', color: '#f472b6' },
+            { name: 'HAYALET TOP', sub: 'Top neredeyse görünmez!', color: '#a78bfa' },
+            { name: 'AĞIR TOP', sub: 'Topu hareket ettirmek zor!', color: '#94a3b8' }];
+        const CHAOS_FIRST = 300, CHAOS_GAP_MIN = 240, CHAOS_GAP_RND = 240, CHAOS_LEN = 900;   // kare (60 = 1 sn): ilk olay 5 sn, aralar 4-8 sn, her olay 15 sn
+        const chaos = { id: 0, next: CHAOS_FIRST, left: 0, last: 0 };
+        let chaosBase = null;
+        const chaosStad = () => { const st = STADIUMS[settings.stadium]; return st && st.chaos ? st : null; };
+        function chaosPosts(st) {   // kale ölçüsü değişince direkler yeniden konur
+            const hw = st.pitchW / 2, hg = st.goalH / 2;
+            posts = [{ x: -hw, y: -hg }, { x: -hw, y: hg }, { x: hw, y: -hg }, { x: hw, y: hg }];
+        }
+        function chaosRestore(st) {
+            if (!chaosBase || !st) return;
+            st.playerDamping = chaosBase.pd; st.ballDamping = chaosBase.bd; st.accelMult = chaosBase.am; st.wallRest = chaosBase.wr;
+            if (st.goalH !== chaosBase.gh) { st.goalH = chaosBase.gh; chaosPosts(st); }
+        }
+        function chaosApply(id, announce) {
+            const st = chaosStad(); if (!st) return;
+            if (!chaosBase) chaosBase = { pd: st.playerDamping, bd: st.ballDamping, am: st.accelMult, wr: st.wallRest, gh: st.goalH, r: ballPhys().radius || 10 };
+            chaosRestore(st); BALL_RADIUS = chaosBase.r;
+            chaos.id = id;
+            if (id === 1) BALL_RADIUS = Math.round(chaosBase.r * 2);
+            if (id === 2) BALL_RADIUS = Math.max(4, Math.round(chaosBase.r * 0.6));
+            if (id === 5) { st.playerDamping = 0.985; st.ballDamping = 0.995; }
+            if (id === 6) st.accelMult = 1.6;
+            if (id === 7) { st.goalH = Math.round(chaosBase.gh * 0.5); chaosPosts(st); }
+            if (id === 8) { st.goalH = Math.round(chaosBase.gh * 1.9); chaosPosts(st); }
+            if (id === 9) st.accelMult = 0.55;
+            if (id === 10) { st.wallRest = 0.97; st.ballDamping = 0.996; }
+            if (id === 12) st.ballDamping = 0.975;
+            const ev = CHAOS_EVENTS[id];
+            if (announce) {
+                if (ev) { showBanner(ev.name, ev.sub, ev.color); try { sfx.kick(false); } catch (_) {} }
+                else showBanner('NORMALE DÖNDÜ', 'Rahat bir nefes al', '#94a3b8');
+            }
+        }
+        function chaosReset() {
+            chaosRestore(chaosStad());
+            chaosBase = null; chaos.id = 0; chaos.next = CHAOS_FIRST; chaos.left = 0; chaos.last = 0;
+        }
+        function chaosTick() {   // yalnızca kurucu / tek kişilik maçta, top oyundayken
+            if (chaos.id) { if (--chaos.left <= 0) { chaosApply(0, true); chaos.next = CHAOS_GAP_MIN + Math.random() * CHAOS_GAP_RND; } }
+            else if (--chaos.next <= 0) {
+                let id; do { id = 1 + Math.floor(Math.random() * (CHAOS_EVENTS.length - 1)); } while (id === chaos.last);
+                chaos.last = id; chaos.left = CHAOS_LEN; chaosApply(id, true);
+            }
+        }
+        function chaosFollow(id) { if (chaosStad() && (id || 0) !== chaos.id) chaosApply(id || 0, true); }   // istemci: kurucuyu izler
         let pen = null;
-        const SPECIAL_MAPS = ['sniper', 'japan', 'yaso', 'tennis', 'penalty'];
+        const SPECIAL_MAPS = ['sniper', 'japan', 'yaso', 'tennis', 'penalty', 'chaos'];
         const maxTeamOf = (key) => (STADIUMS[key] && STADIUMS[key].maxTeam) || (key === 'large' || key === 'medium' ? 5 : 3);
         function fitTeamForStadium(key, n) {
             if (key === 'sniper' || key === 'japan') return 1;
             if (key === 'yaso') return 5;
             if (key === 'tennis') return Math.min(n, 2);
             if (key === 'penalty') return Math.min(n, 5);
+            if (key === 'chaos') return Math.min(n, 3);
             if ((key === 'giant' || key === 'worldcup') && n < 6) return 7;   // dev sahalar 7v7 içindir
             if (key === 'roof' && n < 4) return 5;
             if (key === 'euro' && n < 4) return 5;       // devasa saha 7v7 içindir
@@ -2242,10 +2333,10 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
         }
 
         const DIFFICULTIES = {
-            rookie:  { label: 'Acemi',  desc: 'Yavaş tepki, temel top takibi', speedMult: 0.72, reactionFrames: 11, predictSteps: 4,  aimAccuracy: 0.68, kickProb: 0.62, passSkill: 0.45 },
-            amateur: { label: 'Amatör', desc: 'Orta hız, temel hücum ve savunma', speedMult: 0.85, reactionFrames: 7,  predictSteps: 8,  aimAccuracy: 0.84, kickProb: 0.78, passSkill: 0.68 },
-            pro:     { label: 'Pro',    desc: 'Dengeli hücum, paslaşma ve savunma', speedMult: 0.96, reactionFrames: 4,  predictSteps: 13, aimAccuracy: 0.94, kickProb: 0.90, passSkill: 0.86 },
-            legend:  { label: 'Efsane', desc: 'Hızlı verkaç, köşe şutları ve tam savunma', speedMult: 1.03, reactionFrames: 2, predictSteps: 17, aimAccuracy: 0.99, kickProb: 0.96, passSkill: 0.95 }
+            rookie:  { label: 'Acemi',  desc: 'Yavaş tepki, temel top takibi', penK: 0.12, reactionFrames: 8, predictSteps: 6,  aimAccuracy: 0.76, kickProb: 0.72, passSkill: 0.55 },
+            amateur: { label: 'Amatör', desc: 'Dengeli hücum, paslaşma ve savunma', penK: 0.484, reactionFrames: 3,  predictSteps: 15, aimAccuracy: 0.97, kickProb: 0.94, passSkill: 0.91 },
+            pro:     { label: 'Pro',    desc: 'Hızlı verkaç, köşe şutları ve tam savunma', penK: 0.59, reactionFrames: 1, predictSteps: 19, aimAccuracy: 0.995, kickProb: 0.985, passSkill: 0.98 },
+            legend:  { label: 'Efsane', desc: 'Anında tepki, hata yapmaz, affetmeyen şutlar', penK: 0.637, reactionFrames: 1, predictSteps: 22, aimAccuracy: 1, kickProb: 1, passSkill: 1 }
         };
 
         const settings = {
@@ -2405,10 +2496,13 @@ body.need-rotate:not(.portrait-ok) #rotate-hint{display:flex}
         const canSkipReplay = id => goalSkipBy === 'both' || String(goalSkipBy).split(',').includes(id);
         // Oyuncuyu kim yönetiyor: 'h' kurucu (tek cihazda sen), 'g1'.. katılanlar, null bot
         const localId = () => activeMatch.type === 'online' ? activeMatch.myId : 'h';
+        // Online'da forma yazısı oyuncuyu yöneten kişiyi izler: herkes herkesin seçtiği numarayı / yazıyı görür
+        const jerseyNum = (id, def) => (activeMatch.type === 'online' && id && activeMatch.jerseys && activeMatch.jerseys[id]) || def;
         function setCtl(p, id) {
             p.ctl = id || null;
             p.isHuman = !!id && id === localId();
             p.isRemote = !!id && id !== localId();
+            if (activeMatch.type === 'online' && p.defNumber !== undefined) p.number = jerseyNum(p.ctl, p.defNumber);
         }
         const guestOf = id => (p2p.guests || []).find(g => g.id === id);
         const humanName = p => (activeMatch.type === 'online' && p.ctl && activeMatch.names && activeMatch.names[p.ctl]) || '';
@@ -2459,6 +2553,8 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             lastPingSent: 0,
             pingMs: 14
         };
+        // Aynı sekmeden tekrar giren oyuncuyu tanımak için kalıcı kimlik (sayfa yenilense de aynı kalır)
+        const MY_CID = (() => { try { let v = sessionStorage.getItem('hz_cid'); if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem('hz_cid', v); } return v; } catch (e) { return Math.random().toString(36).slice(2); } })();
 
         function shuffleArray(arr) {
             const copy = arr.slice();
@@ -5052,7 +5148,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                 if (!note) {
                     note = document.createElement('div'); note.id = id + '-yznote';
                     note.style.cssText = 'grid-column:1/-1;margin:6px 0;padding:8px 10px;border-radius:8px;border:1px solid #f43fc2;background:rgba(168,85,247,0.16);color:#f5d0fe;font-weight:700;font-size:0.74rem;line-height:1.4;';
-                    note.innerHTML = '🎤 <b>ÖZEL OYUN FİZİĞİ</b> • 5v5<br>PAS: baktığın yöndeki arkadaşının ayağına • ŞUT: kaleye ya da direk dibine • KAY: kayarak rakibin ayağından topu al.<br>Tuşlar: PAS = X / J / Shift • ŞUT = Boşluk / K / Enter • KAY = E / L';
+                    note.innerHTML = '🎤 <b>ÖZEL OYUN FİZİĞİ</b> • 5v5<br>PAS: baktığın yöndeki arkadaşının ayağına • ŞUT: kaleye ya da direk dibine • KAY: kayarak rakibin ayağından topu al.<br>Tuşlar: yön = ok tuşları • A = KAY • S = PAS • D = ŞUT • Q = adam değiştir';
                     grid.parentNode.insertBefore(note, grid);
                 }
                 note.style.display = keyOf[id]() === 'yaso' ? '' : 'none';
@@ -5267,6 +5363,10 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                 else el.innerHTML = document.getElementById('qm-home-select').innerHTML;
                 el.value = String(roomCfg[key]);
                 el.addEventListener('change', () => {
+                    if (p2p.role === 'client') {   // admin yetkisi varsa değişikliği kurucuya iletir
+                        if (meAdm() && p2p.conn && p2p.conn.open) p2p.conn.send({ type: 'ADM', a: 'cfg', key, val: numeric ? parseInt(el.value, 10) : el.value });
+                        return;
+                    }
                     roomCfg[key] = numeric ? parseInt(el.value, 10) : el.value;
                     updateRoomUI();
                     sendRoomCfg();
@@ -5298,7 +5398,22 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             }));
             document.getElementById('btn-p2p-start').addEventListener('click', startHostedMatch);
             document.getElementById('rm-players').addEventListener('click', e => {
+                const ab = e.target.closest('button[data-adm]');
+                if (ab && p2p.role === 'host') {   // admin yetkisi ver / al
+                    const t = guestOf(ab.dataset.adm);
+                    if (t) { t.admin = !t.admin; document.getElementById('p2p-host-status').textContent = `${t.name} ${t.admin ? 'artık admin' : 'adminlikten alındı'}.`; updateRoomUI(); sendRoomCfg(); }
+                    return;
+                }
+                if (p2p.role === 'client' && meAdm()) {   // admin: oyuncuları takımlara yerleştirir
+                    const cb = e.target.closest('button[data-g]');
+                    if (cb && cb.dataset.g !== 'h' && p2p.conn && p2p.conn.open) p2p.conn.send({ type: 'ADM', a: 'side', id: cb.dataset.g, side: cb.dataset.side });
+                    return;
+                }
                 const b = e.target.closest('button[data-g]');
+                if (b && b.dataset.g === 'h' && p2p.role === 'host') {   // kurucu kendini izleyiciye alabilir
+                    if (['red', 'blue', 'spec'].includes(b.dataset.side)) { roomCfg.hostSide = b.dataset.side; updateRoomUI(); sendRoomCfg(); }
+                    return;
+                }
                 const g = b && p2p.role === 'host' && guestOf(b.dataset.g);
                 if (!g) return;
                 setGuestSide(g, b.dataset.side);
@@ -5469,6 +5584,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
 
         function setupStadiumEntities() {
             const stad = STADIUMS[settings.stadium];
+            chaosReset();
             const hw = stad.pitchW / 2;
             const hg = stad.goalH / 2;
             BALL_RADIUS = ballPhys().radius || 10;
@@ -5503,6 +5619,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             const redSlots = FORMATIONS[sizes.red] || [];
             const blueSlots = FORMATIONS[sizes.blue] || [];
             const slotNums = { st: ['10', '9'], rw: ['7', '11'], lw: ['11', '17'], cb: ['4', '5'], cm: ['8', '8'], lcb: ['5', '3'], rcb: ['4', '2'], gk: ['1', '1'] };
+            const defNum = (side, i, slots) => slots[i] ? slotNums[slots[i]][side === 'red' ? 0 : 1] : (side === 'red' ? (i === 0 ? '10' : (i === 1 ? '7' : '4')) : (i === 0 ? '9' : (i === 1 ? '8' : '1')));
 
             for (let i = 0; i < Math.max(sizes.red, sizes.blue); i++) {
                 if (i < sizes.red) {
@@ -5511,7 +5628,8 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                     players.push({
                         id: `red_${i}`,
                         name: homeNames[i],
-                        number: isRedUser ? numVal : (redSlots[i] ? slotNums[redSlots[i]][0] : (i === 0 ? '10' : (i === 1 ? '7' : '4'))),
+                        number: online ? jerseyNum(ctl, isRedUser ? numVal : defNum('red', i, redSlots)) : (isRedUser ? numVal : defNum('red', i, redSlots)),
+                        defNumber: defNum('red', i, redSlots),
                         slot: redSlots[i] || null,
                         team: 'red',
                         clubPower: activeMatch.home.power || 80,
@@ -5532,7 +5650,8 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                     players.push({
                         id: `blue_${i}`,
                         name: awayNames[i],
-                        number: isBlueUser ? numVal : (blueSlots[i] ? slotNums[blueSlots[i]][1] : (i === 0 ? '9' : (i === 1 ? '8' : '1'))),
+                        number: online ? jerseyNum(ctl, isBlueUser ? numVal : defNum('blue', i, blueSlots)) : (isBlueUser ? numVal : defNum('blue', i, blueSlots)),
+                        defNumber: defNum('blue', i, blueSlots),
                         slot: blueSlots[i] || null,
                         team: 'blue',
                         clubPower: activeMatch.away.power || 80,
@@ -5558,6 +5677,29 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             });
         }
 
+        // Her santrada: topa (santra noktasına) en yakın futbolcuyu bir insan yönetir. Takımda birden fazla insan varsa
+        // sırayla en yakın futbolculara dağılırlar (kurucu önce). Online'da ctl ve forma yazısı kurucudan herkese gider.
+        function kickoffAssignControl() {
+            const stad = STADIUMS[settings.stadium] || {};
+            if (stad.tennis || stad.penalty) return;
+            ['red', 'blue'].forEach(team => {
+                const mates = players.filter(p => p.team === team);
+                const humans = mates.filter(p => p.ctl).map(p => p.ctl).sort((a, b) => a === 'h' ? -1 : b === 'h' ? 1 : (String(a) < String(b) ? -1 : 1));
+                if (!humans.length) return;
+                const d = p => Math.hypot(p.x - ball.x, p.y - ball.y) + (p.slot === 'gk' ? 5000 : 0) - (p.slot === 'st' ? 1 : 0);
+                const order = mates.slice().sort((a, b) => d(a) - d(b));
+                mates.forEach(p => { if (p.ctl) { setCtl(p, null); p.kickActive = false; p.aiThinkTimer = 0; } });
+                humans.forEach((id, i) => {
+                    const to = order[i];
+                    if (!to) return;
+                    setCtl(to, id); to.kickActive = false;
+                    if (id === 'h') kickTapFrames = 0; else if (guestOf(id)) guestOf(id).kickLatch = 0;
+                });
+                if (sw[team]) { sw[team].target = null; sw[team].assist = null; }
+            });
+            passLock = null;
+        }
+
         function resetPositionsForKickoff(teamWithKickoff) {
             yzReset();
             if (STADIUMS[settings.stadium].penalty) { penPlace(); return; }
@@ -5566,6 +5708,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             const hw = stad.pitchW / 2;
 
             kickoffTeam = teamWithKickoff || kickoffTeam;
+            if (!players.some(p => p.team === kickoffTeam)) kickoffTeam = kickoffTeam === 'red' ? 'blue' : 'red';   // rakipsiz antrenman: santrayı olan takım yapar
             kickoffActive = true;
             kickoffGrace = 0;
 
@@ -5575,6 +5718,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             const bluePlayers = players.filter(p => p.team === 'blue');
 
             const placeTeam = (list, dir, hasKickoff) => {
+                if (!list.length) return;   // rakipsiz antrenman: boş takım yerleştirilmez
                 // Santra yapacak takım bile topa vurulmadan orta saha çizgisini (x = 0) kesinlikle geçemez
                 const ownHalfClamp = (xVal) => dir < 0
                     ? Math.min(-PLAYER_RADIUS - 4, xVal)
@@ -5582,10 +5726,8 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
 
                 if (list.length >= 4) {
                     list.forEach(p => {
-                        const ko = SLOT_KICKOFF[p.slot];
-                        p.x = ownHalfClamp(-dir * ko[0] * hw);
-                        p.y = ko[1] * stad.pitchH / 2;
-                        if (hasKickoff && p.slot === 'st') { p.x = dir * 80; p.y = 0; }
+                        const sp = kickoffSpot(p.slot, hasKickoff, dir, stad);
+                        p.x = ownHalfClamp(sp.x); p.y = sp.y;
                         p.pressing = false;
                     });
                 } else if (list.length === 1) {
@@ -5604,6 +5746,10 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                     list[2].x = ownHalfClamp(dir * Math.min(295, hw * 0.68));
                     list[2].y = hasKickoff ? 78 : 95;
                 }
+                if (list.length < 4) list.forEach((p, i) => {   // küçük kadrolarda da yuvarlak içinde sadece santracı kalır
+                    if (hasKickoff && i === 0) return;
+                    const c = kickoffClear(p.x, p.y, dir, stad); p.x = c.x; p.y = c.y;
+                });
                 list.forEach(p => {
                     p.vx = 0; p.vy = 0; p.kickActive = false; p.kickFlash = 0;
                     p.passCooldown = 0; p.skillRun = null; p.skillCD = 0; p.recentPassTargetId = null; p.recentPassTimer = 0;
@@ -5612,6 +5758,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
 
             placeTeam(redPlayers, -1, kickoffTeam === 'red');
             placeTeam(bluePlayers, 1, kickoffTeam === 'blue');
+            kickoffAssignControl();
 
             matchState = isGoldenGoal ? 'GOLDEN_GOAL' : 'PLAYING';
             slowMoFactor = 1.0;
@@ -5868,11 +6015,28 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
         };
         const possession = { red: false, blue: false };
 
+        // Santra: santra yuvarlağının içinde sadece vuruşu yapacak forvet durabilir, herkes yuvarlağın dışında ve üst üste binmeden dizilir
+        function kickoffSpot(slot, hasKickoff, ownSign, stad) {
+            const hw = stad.pitchW / 2, hh = stad.pitchH / 2, ko = SLOT_KICKOFF[slot] || SLOT_KICKOFF.cb;
+            if (hasKickoff && slot === 'st') return { x: ownSign * 80, y: 0 };
+            let x = ownSign * Math.abs(ko[0]) * hw, y = ko[1] * hh;
+            ({ x, y } = kickoffClear(x, y, ownSign, stad));
+            if (slot === 'cm') {   // orta saha: forvetin biraz gerisinde, yuvarlağın dışında
+                const stAbs = hasKickoff ? 80 : Math.abs(SLOT_KICKOFF.st[0]) * hw;
+                x = ownSign * Math.max(Math.abs(x), stAbs + 2 * PLAYER_RADIUS + 16);
+            }
+            return { x, y };
+        }
+        function kickoffClear(x, y, ownSign, stad) {
+            const r = (stad.centerR || CENTER_CIRCLE_RADIUS) + PLAYER_RADIUS + 10;
+            if (Math.hypot(x, y) >= r) return { x, y };
+            return { x: ownSign * (Math.abs(y) < r ? Math.sqrt(r * r - y * y) : r), y };
+        }
+
         function formationTarget(bot, teammates, opponents, stad, ownGoalX, forwardDir) {
             const hw = stad.pitchW / 2, hh = stad.pitchH / 2, hg = stad.goalH / 2;
             if (kickoffActive) {                                 // santra beklenirken herkes dizilişini korur
-                const ko = SLOT_KICKOFF[bot.slot];
-                return { x: ko[0] * hw * forwardDir, y: ko[1] * hh };
+                return kickoffSpot(bot.slot, kickoffTeam === bot.team, -forwardDir, stad);
             }
             const shape = SLOT_SHAPE[bot.slot] || SLOT_SHAPE.cb;
             const attacking = possession[bot.team];
@@ -6771,7 +6935,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             let ix = (tx * d - bot.x - bot.vx * 7) / 16, iy = (ty - bot.y - bot.vy * 7) / 16;
             const m = Math.hypot(ix, iy);
             if (m > 1) { ix /= m; iy /= m; }
-            const sp = Math.min(1, diff.speedMult);
+            const sp = 1;   // hız herkes için aynı (zorluk hızı değiştirmez)
             bot.kickActive = wantKick;
             applyPlayerInput(bot, ix * sp, iy * sp, wantKick, stad);
         }
@@ -8084,6 +8248,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
 
         // ix, iy: istenen yön (en fazla 1 uzunluğunda). Normal sahada klasik ivme, buzda "kayak" fiziği.
         function applyPlayerInput(p, ix, iy, kicking, stad) {
+            if (chaos.id === 4 && stad.chaos) { ix = -ix; iy = -iy; }   // Kaos: kontroller ters
             if (p.stagger > 0) { ix *= 0.2; iy *= 0.2; } // savrulurken kontrol zayıflar
             const ic = stad.ice;
             if (!ic) {
@@ -8550,7 +8715,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             const grp = (label, desc, k, arr, cur) => `<div class="setting-group"><div class="setting-label"><span>${label}</span>${desc ? `<span class="diff-desc">${desc}</span>` : ''}</div><div class="option-row">${btn(k, arr, cur)}</div></div>`;
             const tmp = document.createElement('div');
             tmp.innerHTML = document.getElementById('opt-stadium').innerHTML;
-            tmp.querySelectorAll('[data-val="japan"], [data-val="yaso"], [data-val="tennis"], [data-val="penalty"]').forEach(b => b.remove());
+            tmp.querySelectorAll('[data-val="japan"], [data-val="yaso"], [data-val="tennis"], [data-val="penalty"], [data-val="chaos"]').forEach(b => b.remove());
             tmp.querySelectorAll('.stad-card').forEach(b => { b.dataset.ts = 'stadium'; b.classList.toggle('active', b.dataset.val === o.stadium); });
             return `<div class="pm-grid"><div class="pm-col">
                 ${grp('Kadro', '', 'teamSize', [1, 2, 3, 4, 5, 7].map(n => [n, n + 'v' + n]), o.teamSize)}
@@ -9613,7 +9778,35 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             }
         }
 
-        function kickSpeed() { return KICK_SPEED * ((STADIUMS[settings.stadium] || {}).kickMult || 1) * ballPhys().kick; }
+        // Tenis topu hız ayarı: 2v2'de savunma iki kişi olduğu için top daha hızlı (sayı çıkabilsin), 1v1'de hafif
+        const TN_BOOST_1V1 = 1.166, TN_BOOST_2V2 = 1.32;   // top hızı +%10 (eski: 1.06 / 1.20)
+        const tnBoost = () => ((STADIUMS[settings.stadium] || {}).tennis) ? (players.filter(p => p.team === 'red').length >= 2 ? TN_BOOST_2V2 : TN_BOOST_1V1) : 1;
+        function kickSpeed() { return KICK_SPEED * ((STADIUMS[settings.stadium] || {}).kickMult || 1) * ballPhys().kick * tnBoost() * ((STADIUMS[settings.stadium] || {}).chaos ? (chaos.id === 3 ? 1.6 : chaos.id === 12 ? 0.6 : 1) : 1); }
+
+        // ---- BECERİ VURUŞLARI ----
+        // Koşu bonusu: topa doğru hızlanarak vuran, durup vurandan daha sert vurur (en çok +%15)
+        // Duvar roketi: topu duvara bastırarak (duvara doğru koşup) vurursan top roket gibi fırlar
+        const KICK_RUN_BONUS = 0.07;         // topa doğru her 1 birim hız için çarpan artışı
+        const KICK_RUN_MAX = 0.15;           // koşu bonusu üst sınırı
+        const ROCKET_MULT = 1.40;            // duvar roketi vuruş çarpanı
+        const ROCKET_WALL_GAP = 4;           // top duvara en fazla bu kadar px yakınsa "sıkışmış" sayılır
+        const ROCKET_MIN_PUSH = 0.8;         // roket için topa doğru asgari koşu hızı
+        const ROCKET_MIN_DIR = 0.35;         // vuruş yönünün duvara bakma oranı (açıyla vurmaya izin verir)
+        function kickSkill(player, nx, ny) {
+            const stad = STADIUMS[settings.stadium];
+            if (!stad || stad.tennis || stad.penalty) return { mult: 1, rocket: false };
+            const push = Math.max(0, player.vx * nx + player.vy * ny);
+            let mult = 1 + Math.min(KICK_RUN_MAX, push * KICK_RUN_BONUS), rocket = false;
+            if (push >= ROCKET_MIN_PUSH) {
+                const hw = stad.pitchW / 2, hh = stad.pitchH / 2, hg = (stad.goalH || 0) / 2, g = ROCKET_WALL_GAP, R = BALL_RADIUS;
+                const wallX = Math.abs(ball.y) > hg;   // kale ağzında yan duvar yok
+                if ((ny > ROCKET_MIN_DIR && ball.y + R >= hh - g) || (ny < -ROCKET_MIN_DIR && ball.y - R <= -hh + g) ||
+                    (wallX && ((nx > ROCKET_MIN_DIR && ball.x + R >= hw - g) || (nx < -ROCKET_MIN_DIR && ball.x - R <= -hw + g)))) {
+                    rocket = true; mult *= ROCKET_MULT;
+                }
+            }
+            return { mult, rocket };
+        }
 
         function executeKick(player, powerMult = 1.0, extraReach = 0) {
             if (kickoffActive && player.team !== kickoffTeam) return;
@@ -9624,17 +9817,19 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             const dy = ball.y - player.y;
             const dist = Math.hypot(dx, dy);
 
-            if (dist <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH + extraReach && dist > 0.001) {
+            if (dist <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH + extraReach + penReachBonus(player) && dist > 0.001) {
                 if (kickoffActive && player.team === kickoffTeam) endKickoff();
 
                 const nx = dx / dist;
                 const ny = dy / dist;
 
                 // Top her zaman temas noktasının tam karşısına, düz ve aynı hızla gider (insan ve bot aynı)
+                let skill = { mult: 1, rocket: false };
                 if ((STADIUMS[settings.stadium] || {}).hax) {
-                    ball.vx += nx * 5; ball.vy += ny * 5;
-                    const hs = Math.hypot(ball.vx, ball.vy);
-                    if (hs > 9.5) { ball.vx *= 9.5 / hs; ball.vy *= 9.5 / hs; }
+                    skill = kickSkill(player, nx, ny);
+                    ball.vx += nx * 5 * skill.mult; ball.vy += ny * 5 * skill.mult;
+                    const hs = Math.hypot(ball.vx, ball.vy), hcap = skill.rocket ? 13 : 9.5;
+                    if (hs > hcap) { ball.vx *= hcap / hs; ball.vy *= hcap / hs; }
                 } else {
                     if (penOn()) {
                         let kx = nx, ky = ny;
@@ -9649,10 +9844,13 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                         const ks = penKickSpeed(player, powerMult);
                         ball.vx = kx * ks; ball.vy = ky * ks;
                     } else {
-                        ball.vx = nx * kickSpeed();
-                        ball.vy = ny * kickSpeed();
+                        skill = kickSkill(player, nx, ny);
+                        const ksp = kickSpeed() * skill.mult;
+                        ball.vx = nx * ksp;
+                        ball.vy = ny * ksp;
                     }
                 }
+                if (skill.rocket) { spawnParticles(ball.x, ball.y, '#ff7a1a', 14); spawnParticles(ball.x, ball.y, '#ffffff', 6); screenShake = Math.max(screenShake || 0, 3); }
                 if (pendingAim && pendingAim.id === player.id) pendingAim = null;
                 ballKickLock = 24;
                 lockPassReceiver(player);
@@ -9885,6 +10083,22 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
                 const kicker = players.find(p => p.id === lastToucherId);
                 if (kicker && takenByOther(kicker, cur)) return;   // alıcıya pası atan oyuncu geçer
                 const r = mates.find(p => p.id === passLock.id);
+                if (yaso && passLock.fromCtl) {
+                    // Yaso, takımda birden fazla gerçek oyuncu: pas bota giderse top ona ulaşınca kontrolü arkadaşa geçer
+                    if (cur.ctl !== passLock.fromCtl || passLock.handed) return;
+                    const humans = players.filter(p => p.team === cur.team && p.ctl && p.ctl !== passLock.fromCtl);
+                    if (humans.length) {
+                        const rc = players.find(p => p.id === passLock.id);
+                        if (rc && !rc.ctl && (yzOwner() === rc || Math.hypot(ball.x - rc.x, ball.y - rc.y) < PLAYER_RADIUS + BALL_RADIUS + 10)) {
+                            humans.sort((a, b) => String(a.ctl) < String(b.ctl) ? -1 : 1);
+                            const last = s.rot, i = humans.findIndex(p => p.ctl === last);
+                            const pick = humans[(i + 1) % humans.length];
+                            s.rot = pick.ctl; passLock.handed = true;
+                            giveControl(pick, rc, true);
+                        }
+                        return;
+                    }
+                }
                 if (r && r !== cur) giveControl(cur, r, true);
                 return;
             }
@@ -9992,20 +10206,22 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
         // ŞUT kaleyi bulur ya da direğin dibinden geçer. Diğer sahaları etkilemez.
         // =====================================================================
         const YZ_TOUCH = 29, YZ_HOLD = 27;
-        const YZ_PASS_KEYS = ['KeyX', 'KeyJ', 'ShiftLeft', 'ShiftRight'], YZ_SHOT_KEYS = ['Space', 'KeyK', 'Enter'], YZ_TACKLE_KEYS = ['KeyE', 'KeyL'];
+        // Yaso klavye düzeni: yön = sadece ok tuşları, A = kayma, S = pas, D = şut, Q = adam değiştir (W boşta)
+        const YZ_PASS_KEYS = ['YzPass'], YZ_SHOT_KEYS = ['YzShot'], YZ_TACKLE_KEYS = ['YzTackle'];
+        const YZ_KEYMAP = { KeyA: 'YzTackle', KeyS: 'YzPass', KeyD: 'YzShot', KeyW: 'YzNone' };
         // Bot ayarı: wait=pas/karar bekleme, wind=şut hazırlığı, err=şut sapması, range=şut menzili, speed=hız,
         // react=kaleci tepkisi, steal=temasla top kapma süresi, slide=kayma isteği
         const YZ_AI = {
             rookie:  { wait: 40, wind: 36, err: 0.45, range: 310, speed: 0.76, react: 22, steal: 30, slide: 0.003, pow: 0.93 },
-            amateur: { wait: 30, wind: 28, err: 0.30, range: 340, speed: 0.82, react: 17, steal: 23, slide: 0.007, pow: 0.96 },
-            pro:     { wait: 21, wind: 20, err: 0.17, range: 370, speed: 0.89, react: 11, steal: 17, slide: 0.013, pow: 0.99 },
-            legend:  { wait: 13, wind: 13, err: 0.06, range: 405, speed: 0.96, react: 6,  steal: 11, slide: 0.025, pow: 1 }
+            amateur: { wait: 21, wind: 20, err: 0.17,  range: 370, speed: 0.89, react: 11, steal: 17, slide: 0.013, pow: 0.99 },
+            pro:     { wait: 13, wind: 13, err: 0.06,  range: 405, speed: 0.96, react: 6,  steal: 11, slide: 0.025, pow: 1 },
+            legend:  { wait: 8,  wind: 9,  err: 0.025, range: 430, speed: 1.03, react: 3,  steal: 8,  slide: 0.034, pow: 1.04 }
         };
-        // Senin takımındaki botlar en az Pro seviyesinde oynar; rakip botlar seçtiğin zorlukta
+        // Senin takımındaki botlar en az Amatör seviyesinde oynar; rakip botlar seçtiğin zorlukta
         function yzAI(team) {
             const has = t => players.some(q => q.team === t && (q.isHuman || q.isRemote));
             const key = YZ_AI[settings.difficulty] ? settings.difficulty : 'pro';
-            if (has(team) && !has(team === 'red' ? 'blue' : 'red') && (key === 'rookie' || key === 'amateur')) return YZ_AI.pro;
+            if (has(team) && !has(team === 'red' ? 'blue' : 'red') && key === 'rookie') return YZ_AI.amateur;
             return YZ_AI[key];
         }
         const yz = { owner: null, guard: 0, hold: 0, noPick: {}, pass: null, shot: null, got: {} };
@@ -10080,7 +10296,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             const v = yzClamp(4.4 + D * (1 - d) / d, 6.2, 13.5);
             yzRelease(p, (tx - ball.x) / D * v, (ty - ball.y) / D * v);
             yz.pass = { to: to.id, from: p.id, team: p.team, t: 170 };
-            passLock = { id: to.id, team: p.team, timer: 170 };
+            passLock = { id: to.id, team: p.team, timer: 170, fromCtl: p.ctl || null };
             sfx.kick(true);
         }
 
@@ -10583,6 +10799,7 @@ let kickWasHeld = false; // tuş bırakıldıktan sonra da ~0,1 sn şut tolerans
             box.classList.toggle('yz', on);
             document.getElementById('emote-bar').classList.toggle('yz', on);
             document.getElementById('touch-kick-btn').textContent = on ? 'ŞUT' : 'VUR';
+            box.classList.toggle('pen', !!(STADIUMS[settings.stadium] || {}).penalty);
         }
 
 function stepPhysics() {
@@ -10621,6 +10838,7 @@ function stepPhysics() {
             const hh = stad.pitchH / 2;
             const hg = stad.goalH / 2;
 
+            if (stad.chaos && matchState === 'PLAYING' && !kickoffActive && !isOnlineClient()) chaosTick();
             if (matchState === 'PLAYING' && !kickoffActive && !stad.goalLimit && !stad.penalty && !isOnlineClient()) {
                 matchTimeSeconds -= 1 / 60;
                 if (matchTimeSeconds <= 0) {
@@ -10691,7 +10909,7 @@ function stepPhysics() {
             if (kickWasHeld && !heldKick && !kickConsumed) kickTapFrames = Math.max(kickTapFrames, 7);   // vuramadan bırakıldı
             kickWasHeld = heldKick;
             if (kickTapFrames > 0) kickTapFrames--;
-            const rawKick = (keyboardKick || kickButtonDown || kickTapFrames > 0);
+            const rawKick = STADIUMS[settings.stadium].penalty ? false : (keyboardKick || kickButtonDown || kickTapFrames > 0);   // penaltıda vur tuşu yok
             const triggerKick = rawKick && !kickConsumed;
             if (!rawKick) kickConsumed = false;
 
@@ -10726,7 +10944,7 @@ function stepPhysics() {
                     } else {
                     p.kickActive = triggerKick;
                     applyPlayerInput(p, ix, iy, triggerKick, stad);
-                    if (p.kickActive && Math.hypot(ball.x - p.x, ball.y - p.y) <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH) {
+                    if (p.kickActive && Math.hypot(ball.x - p.x, ball.y - p.y) <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH + penReachBonus(p)) {
                         executeKick(p, 1.0);
                         if (!kickoffActive || p.team === kickoffTeam) { kickConsumed = true; kickTapFrames = 0; p.kickActive = false; }
                     }
@@ -10742,13 +10960,13 @@ function stepPhysics() {
                 } else if (p.isRemote) {
                     const g = guestOf(p.ctl);
                     const ri = g ? g.input : { ix: 0, iy: 0, kick: false };
-                    const rk = ri.kick || !!(g && g.kickLatch > 0);
+                    const rk = !stad.penalty && (ri.kick || !!(g && g.kickLatch > 0));
                     if (g && g.kickLatch > 0) g.kickLatch--;
                     p.kickActive = rk;
                     const rhelp = receiveAssist(p, ri.ix, ri.iy);
                     applyPlayerInput(p, rhelp ? rhelp.x : ri.ix, rhelp ? rhelp.y : ri.iy, rk, stad);
                     // boşa basış bekleme süresi yakmaz; gecikme için küçük bir mesafe payı var
-                    if (p.kickActive && p.kickFlash <= 0 && Math.hypot(ball.x - p.x, ball.y - p.y) <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH + 4) executeKick(p, 1.0, 4);
+                    if (p.kickActive && p.kickFlash <= 0 && Math.hypot(ball.x - p.x, ball.y - p.y) <= PLAYER_RADIUS + BALL_RADIUS + KICK_REACH + 4 + penReachBonus(p)) executeKick(p, 1.0, 4);
                 } else if (stad.fifa) {
                     yzBot(p, stad, diff);
                 } else {
@@ -10891,6 +11109,7 @@ function stepPhysics() {
                         ball.vx -= (1 + POST_RESTITUTION) * vn * nx;
                         ball.vy -= (1 + POST_RESTITUTION) * vn * ny;
                         sfx.post();
+                        if (penOn() && pen.shot && pen.missT === null && pen.saveT === null) pen.missT = pen.t;   // penaltı: direkten dönen top = kaçtı sayılır (içeri girerse gol)
                     }
                 }
             });
@@ -10972,8 +11191,10 @@ function stepPhysics() {
             if (!pen) penInit();
             const st = penTeam(pen.n), kt = st === 'red' ? 'blue' : 'red';
             const of = t => players.filter(p => p.team === t);
-            const rnd = pen.n >> 1, pick = t => of(t)[rnd % of(t).length];
-            pen.shooter = pick(st); pen.keeper = pick(kt); pen.c30 = false; pen.c0 = false; pen.res = 0;
+            // Atıcı sırayla döner; kaleci her tam turda bir kayar → herkes herkesle sırayla eşleşir (2v2: x-y, y-x değil; her tur farklı çift)
+            const rnd = pen.n >> 1, sl = of(st), kl = of(kt);
+            pen.shooter = sl[rnd % sl.length];
+            pen.keeper = kl[(rnd + Math.floor(rnd / Math.max(1, sl.length))) % kl.length]; pen.c30 = false; pen.c0 = false; pen.res = 0;
             pen.specs = players.filter(p => p !== pen.shooter && p !== pen.keeper);
             pen.shot = false; pen.fin = false; pen.t = 0; pen.still = 0; pen.botT = 0; pen.aimY = null; pen.kWait = null; pen.run = false;
             pen.readyT = 0; pen.saveT = null; pen.missT = null; pen.intro = PEN_INTRO; pen.introMax = PEN_INTRO; pen.glide = {};
@@ -11031,7 +11252,7 @@ function stepPhysics() {
             pen.taken[penTeam(pen.n)]++;
             if (goal) { if (penTeam(pen.n) === 'red') scoreRed++; else scoreBlue++; }
             updateScoreboardHUD();
-            const saved = !goal && !!pen.keeper && lastToucherId === pen.keeper.id;
+            const saved = !goal && !!pen.keeper && (pen.saveT !== null || lastToucherId === pen.keeper.id);
             pen.res = goal ? 1 : saved ? 2 : 3;
             matchState = 'GOAL_CELEBRATION'; slowMoFactor = 1.0;
             penShow(goal, saved);
@@ -11086,7 +11307,21 @@ function stepPhysics() {
         }
         // ---- Penaltı düzeni: kale sağda; kaleci yalnızca kale çizgisinde yanlara gider ----
         const penCam = { x: 0, y: 0, z: 1 };
-        const PEN_INTRO = 96, PEN_SHOT_SPEED = 8.4, PEN_KEEPER_SPEED = 4.2;
+        // ---- PENALTI AYARLARI (hepsi burada) ----
+        const PEN_INTRO = 96, PEN_KEEPER_SPEED = 4.2;
+        const PEN_SHOT_SPEED = 10.44;        // şut hızı -%10 (eski: 11.6, ilk hali 8.4)
+        const PEN_HUMAN_KEEPER_K = 0.9;      // oyuncu kaleci yan hız çarpanı (ilk hali 1.2)
+        const PEN_KEEPER_REACH = 8;          // kurtarış alanı: kaleci gövdesinin (15+10 px) dışına ek px (ilk hali 12 + vuruş menzili)
+        const PEN_ASSIST = 0.0175;           // oyuncu kaleci top yönü çekim yardımı (eskiden 0.035)
+        const PEN_PUSH_SHOT = true;          // atıcı topa gövdesiyle girince şut çıkar (tuşla da atılabilir)
+        const PEN_PUSH_MIN = 0.3;            // itme şutu için topa doğru asgari hız (sıyırmada şut çıkmasın)
+        const PEN_PUSH_DELAY = 14;           // düdükten sonra itme şutunun açılacağı kare
+        const PEN_BOT_KEEPER_MUL = 1.6;      // bot kaleci yan hız çarpanı
+        const PEN_BOT_ERR = { rookie: 90, amateur: 55, pro: 45, legend: 35 };   // bot kaleci tahmin hatası (±px)
+        const PEN_BOT_AIM = { corner: 0.60, mid: 0.30, post: 0.10 };            // bot atıcı köşe/orta/direk dibi olasılıkları
+        const PEN_BOT_CORNER = [0.50, 0.90], PEN_BOT_MID = [0.15, 0.50], PEN_BOT_POST = [0.88, 0.97];   // kale yarı genişliği oranları
+        const penBotKeeperK = () => { const d = DIFFICULTIES[settings.difficulty] || {}; return (d.penK || 0.484) * PEN_BOT_KEEPER_MUL; };
+        const penReachBonus = p => (typeof pen !== 'undefined' && pen && STADIUMS[settings.stadium] && STADIUMS[settings.stadium].penalty && p === pen.keeper) ? PEN_KEEPER_REACH : 0;
         const penOn = () => !!pen && !!STADIUMS[settings.stadium] && !!STADIUMS[settings.stadium].penalty;
         function penKickSpeed(p, powerMult) {
             if (p === pen.keeper) return PEN_KEEPER_SPEED;
@@ -11112,13 +11347,21 @@ function stepPhysics() {
             if (p === pen.keeper) {   // kale çizgisine kilitli: sadece sağa-sola (dikeyde) hareket
                 const lim = hg - POST_RADIUS - PR * 0.55;
                 p.x = hw - PR - 1; p.vx = 0;
-                p.y += p.vy * (p.isHuman || p.isRemote ? 0.5 : 0.12);   // oyuncu kaleci hızlı, bot kaleci daha yavaş
+                const humanK = p.isHuman || p.isRemote;
+                p.y += p.vy * (humanK ? PEN_HUMAN_KEEPER_K : penBotKeeperK());   // oyuncu kaleci, bot kaleciden çok daha hızlı
+                if (humanK && pen.shot && pen.saveT === null && ball.vx > 0.4 && ball.x < hw - 4) {   // kaleciye hafif yardım: top gidişatına doğru yumuşak çekim
+                    const py = ball.y + ball.vy * (hw - ball.x) / ball.vx, tgt = Math.max(-lim, Math.min(lim, py));
+                    p.y += Math.max(-0.9, Math.min(0.9, (tgt - p.y) * PEN_ASSIST));
+                }
                 if (p.y < -lim) { p.y = -lim; p.vy = Math.max(0, p.vy); }
                 if (p.y > lim) { p.y = lim; p.vy = Math.min(0, p.vy); }
             } else if (p === pen.shooter) {
                 if (!pen.shot && p.x > stad.boxX - PR) { p.x = stad.boxX - PR; p.vx = Math.min(0, p.vx); }   // vuruştan önce ceza alanı çizgisini geçemez
-                if (!pen.shot) {   // top vuruştan önce sabit bir engel gibidir
+                if (!pen.shot) {   // top vuruştan önce sabit bir engel gibidir; insan atıcı topa girerse itme şutu çıkar
                     const dx = p.x - ball.x, dy = p.y - ball.y, d = Math.hypot(dx, dy) || 0.001, m = PR + BALL_RADIUS + 1;
+                    if (PEN_PUSH_SHOT && d < m && (p.isHuman || p.isRemote) && !isOnlineClient() && pen.intro <= 0 && pen.readyT > PEN_PUSH_DELAY
+                        && -(p.vx * dx + p.vy * dy) / d >= PEN_PUSH_MIN) executeKick(p, 1.0, 4);
+                    if (pen.shot) return;
                     if (d < m) { p.x = ball.x + dx / d * m; p.y = ball.y + dy / d * m; }
                 }
             } else {   // izleyiciler ceza alanına/yarım daireye giremez
@@ -11126,14 +11369,21 @@ function stepPhysics() {
                 if (p.x > maxX) { p.x = maxX; p.vx = Math.min(0, p.vx); }
             }
         }
+        // Vuruştan sonra kaleci topa dokunduysa (ayak, gövde ya da temas) bu atış artık GOL olamaz: kurtarış sayılır
+        function penKeeperTouched() {
+            if (!pen || !pen.shot || !pen.keeper) return false;
+            if (pen.saveT !== null || lastToucherId === pen.keeper.id) return true;
+            return Math.hypot(ball.x - pen.keeper.x, ball.y - pen.keeper.y) <= PLAYER_RADIUS + BALL_RADIUS + PEN_KEEPER_REACH;
+        }
         function penaltyBallStep(stad, wallRest) {
             const hw = stad.pitchW / 2, hg = stad.goalH / 2, R = BALL_RADIUS;
             if (ball.x - R < -hw) { ball.x = -hw + R; ball.vx = -ball.vx * wallRest; }
-            const inMouth = Math.abs(ball.y) < hg - POST_RADIUS * 0.5;
+            const kTouch = penKeeperTouched();   // kaleci dokunduysa kale ağzı kapanır: top çizgiden geri sekmeli, içeri girmemeli
+            const inMouth = !kTouch && Math.abs(ball.y) < hg - POST_RADIUS * 0.5;
             if (!inMouth) {
                 if (ball.x + R > hw) {
-                    ball.x = hw - R; ball.vx = -ball.vx * wallRest * 0.8;
-                    if (pen && pen.shot && pen.missT === null) pen.missT = pen.t;
+                    ball.x = hw - R; if (ball.vx > 0) ball.vx = -ball.vx * wallRest * 0.8;
+                    if (pen && pen.shot && pen.missT === null && !kTouch) pen.missT = pen.t;
                 }
             } else {
                 if (ball.x + R > hw + stad.goalDepth) {
@@ -11156,27 +11406,35 @@ function stepPhysics() {
                 } else pen.readyT++;
                 return;
             }
-            if (ball.x - R > hw && inMouth) { penEnd(true); return; }
+            if (ball.x - R > hw && inMouth && pen.missT === null) { penEnd(true); return; }   // duvara/dışarı değen top gol olamaz
             pen.t++;
-            if (pen.missT === null && pen.saveT === null && pen.t > 3 && ball.vx > 0.3 && ball.x < hw) {   // gidişattan kaçacağı baştan belli olsun
+            if (pen.missT === null && pen.saveT === null && !kTouch && pen.t > 3 && ball.vx > 0.3 && ball.x < hw) {   // gidişattan kaçacağı baştan belli olsun
                 const a = stad.pitchH / 2 - R, yy = ball.y + ball.vy * (hw - ball.x) / ball.vx, m = ((yy + a) % (4 * a) + 4 * a) % (4 * a), ey = m < 2 * a ? m - a : 3 * a - m;
-                if (Math.abs(ey) > hg + R + 4) pen.missT = pen.t - 14;
+                if (Math.abs(yy) > hg + R + 4) pen.missT = pen.t - 14;   // düz gidişle kale dışına giden şut kaçırılmıştır (duvardan dönüp girse de)
             }
-            if (pen.keeper && lastToucherId === pen.keeper.id && pen.saveT === null) pen.saveT = pen.t;
+            if (pen.missT === null && pen.saveT === null && Math.abs(ball.y) + R >= stad.pitchH / 2 - 1) pen.missT = pen.t;   // yan duvara çarpan top: kaçırıldı
+            if (kTouch && pen.saveT === null) pen.saveT = pen.t;
             pen.still = Math.hypot(ball.vx, ball.vy) < 0.25 ? pen.still + 1 : 0;
-            if ((pen.saveT !== null && pen.t - pen.saveT > 30) || (pen.missT !== null && pen.t - pen.missT > 28) || pen.still > 45 || pen.t > 360) penEnd(false);
+            // Top kaleden belirgin şekilde uzaklaşıyorsa (kaleci çıkardı / direkten döndü) beklemeden sonucu göster
+            const far = pen.t > 12 && ball.vx < 0.2 && ball.x < hw - 170;
+            const sv = pen.saveT !== null ? pen.t - pen.saveT : -1;
+            if (sv > 20 || far || (pen.missT !== null && pen.t - pen.missT > 28) || pen.still > 45 || pen.t > 360) penEnd(false);
         }
         function updatePenaltyBot(bot, stad, diff) {
             bot.kickActive = false;
             if (!pen || pen.intro > 0) { applyPlayerInput(bot, 0, 0, false, stad); return; }
-            const R = PLAYER_RADIUS, hw = stad.pitchW / 2, hg = stad.goalH / 2, reach = R + BALL_RADIUS + KICK_REACH;
+            const R = PLAYER_RADIUS, hw = stad.pitchW / 2, hg = stad.goalH / 2, reach = R + BALL_RADIUS + KICK_REACH + penReachBonus(bot);
             const dist = Math.hypot(ball.x - bot.x, ball.y - bot.y);
             let tx = bot.x, ty = bot.y, kick = false;
             if (bot === pen.shooter && !pen.shot) {
                 if (pen.readyT < 34) { applyPlayerInput(bot, 0, 0, false, stad); return; }
                 if (pen.aimY === null) {   // köşe seç; zayıf botlar bazen auta atar
                     const side = Math.random() < 0.5 ? -1 : 1, miss = 1 - diff.aimAccuracy;
-                    pen.aimY = Math.random() < miss * 0.6 ? side * (hg + 32 + Math.random() * 30) : Math.random() < 0.1 ? side * hg * (0.9 + 0.12 * Math.random()) : side * hg * (0.12 + 0.5 * Math.random());   // %10: direk kenarına şut
+                    const rr = Math.random(), lerp = r => r[0] + (r[1] - r[0]) * Math.random();
+                    pen.aimY = Math.random() < miss * 0.6 ? side * (hg + 32 + Math.random() * 30)
+                        : rr < PEN_BOT_AIM.post ? side * hg * lerp(PEN_BOT_POST)
+                        : rr < PEN_BOT_AIM.post + PEN_BOT_AIM.mid ? side * hg * lerp(PEN_BOT_MID)
+                        : side * hg * lerp(PEN_BOT_CORNER);   // çoğu köşeye
                 }
                 pen.botT++;
                 let ux = hw - ball.x, uy = pen.aimY - ball.y; const l = Math.hypot(ux, uy) || 1; ux /= l; uy /= l;
@@ -11189,33 +11447,24 @@ function stepPhysics() {
                 tx = hw - R - 1;
                 if (!pen.shot) ty = Math.sin(performance.now() / 300) * hg * 0.28;
                 else {
-                    if (pen.kWait === null) { pen.kWait = Math.round(diff.reactionFrames * 1.1 + 7 + Math.random() * 8); pen.kErr = (Math.random() - 0.5) * (0.45 + (1 - diff.aimAccuracy)) * 200; }
+                    if (pen.kWait === null) { pen.kWait = Math.round(diff.reactionFrames * 1.1 + 7 + Math.random() * 8); pen.kErr = (Math.random() - 0.5) * 2 * (PEN_BOT_ERR[settings.difficulty] != null ? PEN_BOT_ERR[settings.difficulty] : 45); }
                     if (pen.kWait > 0) pen.kWait--;
                     else if (ball.vx > 0.4) { const k = Math.max(0, (tx - ball.x) / ball.vx); ty = Math.max(-lim, Math.min(lim, ball.y + ball.vy * k * 0.9 + pen.kErr)); }
                     else ty = Math.max(-lim, Math.min(lim, ball.y));
-                    kick = dist <= reach;
                 }
             }
             let ix = (tx - bot.x - bot.vx * 7) / 16, iy = (ty - bot.y - bot.vy * 7) / 16;
             const m = Math.hypot(ix, iy);
             if (m > 1) { ix /= m; iy /= m; }
-            const sp = Math.min(1, diff.speedMult);
+            const sp = 1;   // hız herkes için aynı (zorluk hızı değiştirmez)
             bot.kickActive = kick;
             applyPlayerInput(bot, ix * sp, iy * sp, kick, stad);
         }
         function drawPenaltyTag(p) {
             if (!pen) return;
             const stad = STADIUMS.penalty, hw = stad.pitchW / 2, hg = stad.goalH / 2;
-            if (p === pen.shooter && p.isHuman && !pen.shot && pen.intro <= 0) {   // nişan çizgisi
-                const dx = ball.x - p.x, dy = ball.y - p.y, d = Math.hypot(dx, dy) || 1, a = penAimDir(dx / d, dy / d);
-                const ey = ball.y + a.y * ((hw - ball.x) / a.x), ok = Math.abs(ey) < hg - POST_RADIUS;
-                ctx.save(); ctx.setLineDash([7, 7]); ctx.lineDashOffset = -performance.now() / 40; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
-                ctx.strokeStyle = ok ? 'rgba(253,224,71,.9)' : 'rgba(248,113,113,.9)';
-                ctx.beginPath(); ctx.moveTo(ball.x + a.x * (BALL_RADIUS + 4), ball.y + a.y * (BALL_RADIUS + 4)); ctx.lineTo(hw, ey); ctx.stroke();
-                ctx.setLineDash([]); ctx.fillStyle = ok ? '#fde047' : '#f87171';
-                ctx.beginPath(); ctx.arc(hw, ey, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-            }
-                    }
+            // nişan çizgisi kaldırıldı: şut, topu ittiğin yöne gider
+        }
         // Sinematik kamera: tur başında kaleye yakınlaşır, vuruşta topu izler, tur bitince açılır
         function penCamStep(scale) {
             const hw = STADIUMS.penalty.pitchW / 2;
@@ -11355,7 +11604,8 @@ function stepPhysics() {
                 ball.vy = -ball.vy * wallRest;
             }
             const sp = Math.hypot(ball.vx, ball.vy);
-            if (sp > 3.8) { ball.vx *= 3.8 / sp; ball.vy *= 3.8 / sp; }
+            const cap = 3.8 * tnBoost();   // tenis topu hız sınırı
+            if (sp > cap) { ball.vx *= cap / sp; ball.vy *= cap / sp; }
             if (matchState !== 'PLAYING') return;
                         if (Math.abs(ball.x) - R > hw || Math.abs(ball.y) - R > hh) {   // kesikli çizgiyi tamamen geçen top sayıdır
                 tennisPoint(ball.x > 0 ? 'red' : 'blue');
@@ -11493,7 +11743,7 @@ function stepPhysics() {
             let ix = (tx * d - bot.x - bot.vx * 7) / 16, iy = (ty - bot.y - bot.vy * 7) / 16;
             const m = Math.hypot(ix, iy);
             if (m > 1) { ix /= m; iy /= m; }
-            const sp = Math.min(1, diff.speedMult);
+            const sp = 1;   // hız herkes için aynı (zorluk hızı değiştirmez)
             bot.kickActive = wantKick;
             applyPlayerInput(bot, ix * sp, iy * sp, wantKick, stad);
         }
@@ -11560,6 +11810,7 @@ function stepPhysics() {
             if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => formaOnbellek.clear());
         }
         function drawJersey(p, club) {
+            if (true) { paintJersey(ctx, p, club); return; }   // önbellek kapalı: forma her karede doğrudan çizilir
             const S = Math.max(1, Math.min(6, Math.ceil(ctx.getTransform().a * 2) / 2));
             const half = PLAYER_RADIUS + 3;
             const key = [club.primary, club.secondary, club.flat ? 1 : 0, p.number, PLAYER_RADIUS, S].join('|');
@@ -11749,7 +12000,7 @@ function stepPhysics() {
                 ctx.stroke();
             }
 
-            if (ball.trail.length > 1) {
+            if (ball.trail.length > 1 && !(stad.chaos && chaos.id === 11)) {
                 for (let i = 0; i < ball.trail.length; i++) {
                     const ratio = (i + 1) / ball.trail.length;
                     ctx.beginPath();
@@ -11809,7 +12060,9 @@ function stepPhysics() {
                 drawSwitchTarget(p);
                 if (stad.penalty) drawPenaltyTag(p);
 
-                if (p.isHuman) {
+                if (stad.penalty && pen && p === pen.shooter) {
+                    // Penaltıda topa vuran oyuncunun üstünde gösterge (ok / isim) çizilmez
+                } else if (p.isHuman) {
                     ctx.fillStyle = '#facc15';
                     ctx.beginPath();
                     ctx.moveTo(p.x, p.y - PLAYER_RADIUS - 11);
@@ -11869,6 +12122,8 @@ function stepPhysics() {
                 ctx.fillStyle = 'rgba(255,13,215,0.16)'; ctx.beginPath(); ctx.arc(ball.x, ball.y, BALL_RADIUS * 2.1, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = 'rgba(255,13,215,0.28)'; ctx.beginPath(); ctx.arc(ball.x, ball.y, BALL_RADIUS * 1.5, 0, Math.PI * 2); ctx.fill();
             }
+            const ghostBall = stad.chaos && chaos.id === 11;
+            if (ghostBall) { ctx.save(); ctx.globalAlpha = 0.12; }
             ctx.beginPath();
             ctx.arc(ball.x, ball.y, BALL_RADIUS, 0, Math.PI * 2);
             ctx.fillStyle = stad.tennis ? '#d9f93a' : stad.sniper ? '#ffff00' : stad.theme === 'yaso' ? '#FF0DD7' : '#ffffff';
@@ -11876,6 +12131,7 @@ function stepPhysics() {
             ctx.lineWidth = stad.theme === 'yaso' ? 2.6 : 2;
             ctx.strokeStyle = stad.theme === 'yaso' ? '#ffffff' : '#0f172a';
             ctx.stroke();
+            if (ghostBall) ctx.restore();
             if (stad.tennis) {   // tenis topu dikişi
                 ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.4;
                 for (const k of [-1, 1]) { ctx.beginPath(); ctx.arc(ball.x + k * BALL_RADIUS * 1.15, ball.y, BALL_RADIUS * 0.82, k < 0 ? -0.8 : Math.PI - 0.8, k < 0 ? 0.8 : Math.PI + 0.8); ctx.stroke(); }
@@ -11910,7 +12166,7 @@ function stepPhysics() {
         // PRO KAMERA: oyuncu + topu birlikte kadraja alır, mesafeye göre yumuşak zoom yapar,
         // topun gideceği yöne öne bakar. C tuşu / radara dokunma: Pro, Yakın, Geniş
         // =====================================================================
-        const CAM_MODES = [['pro', 'PRO KAMERA'], ['close', 'YAKIN KAMERA'], ['wide', 'GENİŞ KAMERA']];
+        const CAM_MODES = [['pro', 'PRO KAMERA'], ['action', 'AKSİYON KAMERA'], ['tv', 'TV KAMERASI'], ['wide', 'GENİŞ KAMERA']];
         const proCam = { mode: 'pro', x: 0, y: 0, scale: 0, last: 0, lx: 0, ly: 0, view: null, radar: null };
         try { const m = localStorage.getItem('hazball_cam'); if (CAM_MODES.some(c => c[0] === m)) proCam.mode = m; } catch (_) {}
 
@@ -11925,8 +12181,9 @@ function stepPhysics() {
         });
         window.addEventListener('pointerdown', e => {
             const r = proCam.radar;
+            const pd = e.pointerType === 'mouse' ? 0 : 16;   // parmak payı: radarın hemen yanına dokunsa da algılansın
             if (r && matchState !== 'LOBBY' && STADIUMS[settings.stadium].dynamicCam &&
-                e.clientX >= r.x && e.clientX <= r.x + r.w && e.clientY >= r.y && e.clientY <= r.y + r.h) cycleCamera();
+                e.clientX >= r.x - pd && e.clientX <= r.x + r.w + pd && e.clientY >= r.y - pd && e.clientY <= r.y + r.h + pd) cycleCamera();
         });
 
         function updateProCamera(w, h, stad, fitScale) {
@@ -11939,28 +12196,39 @@ function stepPhysics() {
             const k = a => 1 - Math.exp(-dt / a);
             // Topun hızına göre öne bakış (ani vuruşta kamera sıçramasın diye ayrıca yumuşatılır)
             const live = matchState !== 'REPLAY' && !kickoffActive;
-            proCam.lx += ((live ? ball.vx * 20 : 0) - proCam.lx) * (fresh ? 1 : k(260));
-            proCam.ly += ((live ? ball.vy * 14 : 0) - proCam.ly) * (fresh ? 1 : k(260));
+            const act = proCam.mode === 'action', tv = proCam.mode === 'tv';   // Aksiyon: topu öncelikli izler, top hızlanınca uzaklaşır, yavaş/kalabalıkta yaklaşır
+            proCam.lx += ((live ? ball.vx * (act ? 34 : tv ? 28 : 20) : 0) - proCam.lx) * (fresh ? 1 : k(260));
+            proCam.ly += ((live ? ball.vy * (act ? 24 : 14) : 0) - proCam.ly) * (fresh ? 1 : k(260));
             const bx = ball.x + proCam.lx, by = ball.y + proCam.ly;
 
-            const close = proCam.mode === 'close';
-            const baseW = close ? 760 : 1010, baseH = close ? 430 : 560;
+            const baseW = act ? 880 : 1010, baseH = act ? 490 : 560;
             const near = Math.max(Math.min(w / baseW, h / baseH), fitScale * 1.15);
             let scale = near, fx = bx, fy = by;
 
             if (matchState === 'REPLAY' || matchState === 'GOAL_CELEBRATION') {
                 scale = near * 1.16; fx = ball.x; fy = ball.y;
             } else if (me) {
-                const needW = Math.abs(me.x - bx) + (close ? 300 : 420);
-                const needH = Math.abs(me.y - by) + (close ? 220 : 290);
+                const needW = Math.abs(me.x - bx) + 420;
+                const needH = Math.abs(me.y - by) + 290;
                 const need = Math.min(w / needW, h / needH);
                 scale = Math.max(fitScale, Math.min(near, need));
                 fx = (me.x + bx) / 2; fy = (me.y + by) / 2;
+                if (act) {
+                    const sp = Math.hypot(ball.vx, ball.vy), crowd = players.filter(p => Math.hypot(p.x - ball.x, p.y - ball.y) < 130).length;
+                    const zf = Math.max(0.86, Math.min(1.06, 1.06 - sp * 0.03 + Math.min(3, crowd) * 0.02));
+                    scale = Math.max(fitScale, Math.min(near * 1.06, scale * zf));
+                    const wb = 0.7; fx = me.x * (1 - wb) + bx * wb; fy = me.y * (1 - wb) + by * wb;
+                }
                 // İkisi de yakınsa kadraj biraz topa kayar
                 const slack = Math.max(0, Math.min(1, (near > 0 ? need / near : 1) - 1));
-                fx += (bx - fx) * 0.35 * slack; fy += (by - fy) * 0.35 * slack;
+                if (!act) { fx += (bx - fx) * 0.35 * slack; fy += (by - fy) * 0.35 * slack; }
             }
             if (proCam.mode === 'wide') { scale = fitScale; fx = 0; fy = 0; }
+            if (tv) {   // TV kamerası: zoom sabit (saha yüksekliği ekrana sığar), sadece yatayda topu izler, dikeyde hiç oynamaz
+                scale = Math.max(fitScale, (h - 24) / (stad.pitchH + 90));
+                fy = 0; fx = bx;
+                if (me) { const half = Math.max(0, w / scale / 2 - 140); fx = Math.max(me.x - half, Math.min(me.x + half, fx)); }   // kendi oyuncun hep kadrajda kalır
+            }
 
             // Uzaklaşırken hızlı, yaklaşırken yavaş: görüntü nefes alır ama sallanmaz
             proCam.scale += (scale - proCam.scale) * (fresh ? 1 : k(scale < proCam.scale ? 200 : 650));
@@ -11970,8 +12238,9 @@ function stepPhysics() {
             const maxY = Math.max(0, (stad.pitchH + stad.apronY * 2 - visH) / 2);
             const tx = Math.max(-maxX, Math.min(maxX, fx));
             const ty = Math.max(-maxY, Math.min(maxY, fy));
-            proCam.x += (tx - proCam.x) * (fresh ? 1 : k(150));
-            proCam.y += (ty - proCam.y) * (fresh ? 1 : k(150));
+            const camT = tv ? 190 : 150;
+            proCam.x += (tx - proCam.x) * (fresh ? 1 : k(camT));
+            proCam.y += (ty - proCam.y) * (fresh ? 1 : k(camT));
 
             proCam.view = { x: proCam.x, y: proCam.y, w: w / proCam.scale, h: h / proCam.scale, scale: proCam.scale };
             return proCam;
@@ -12011,17 +12280,20 @@ function stepPhysics() {
         function drawMiniRadar(screenW, screenH, stad) {
             const rw = Math.round(Math.max(132, Math.min(208, screenW * 0.19)));
             const rh = Math.round(rw * stad.pitchH / stad.pitchW) + 4;
-            const rx = screenW - rw - 12;
+            if (proCam.sar === undefined) {   // iPhone çentik / güvenli alan payı (radar kenara yapışıp dokunuşu kaçırmasın)
+                try { const d = document.createElement('div'); d.style.cssText = 'position:fixed;visibility:hidden;padding-right:env(safe-area-inset-right)'; document.body.appendChild(d); proCam.sar = parseFloat(getComputedStyle(d).paddingRight) || 0; d.remove(); } catch (_) { proCam.sar = 0; }
+            }
+            const rx = screenW - rw - 12 - proCam.sar;
             const ry = 58;
             const label = CAM_MODES.find(c => c[0] === proCam.mode)[1] + '  •  C / dokun';
             if (proCam.mode === 'wide') {                        // saha zaten tamamen görünüyor: sadece kamera düğmesi
-                proCam.radar = { x: rx, y: ry, w: rw, h: 20 };
+                proCam.radar = { x: rx, y: ry, w: rw, h: 26 };
                 ctx.save();
                 ctx.fillStyle = 'rgba(8, 18, 13, 0.4)';
-                ctx.beginPath(); ctx.roundRect(rx, ry, rw, 20, 7); ctx.fill();
+                ctx.beginPath(); ctx.roundRect(rx, ry, rw, 26, 8); ctx.fill();
                 ctx.fillStyle = 'rgba(255,255,255,0.8)';
                 ctx.font = '700 8.5px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(label, rx + rw / 2, ry + 10.5);
+                ctx.fillText(label, rx + rw / 2, ry + 13.5);
                 ctx.restore();
                 return;
             }
@@ -12198,6 +12470,7 @@ function stepPhysics() {
 
         const NAME_KEY = 'hazball_online_name';
         const cleanName = v => String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 12);
+        const cleanJersey = v => Array.from(String(v || '').replace(/[<>\u0000-\u001f]/g, '').trim()).slice(0, 3).join('').toUpperCase();
         const escName = v => cleanName(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
         const myName = () => cleanName(document.getElementById('p2p-name').value);
         function requireName() {
@@ -12213,11 +12486,14 @@ function stepPhysics() {
         const openGuests = () => (p2p.guests || []).filter(g => g.conn.open);
         const guestConnected = () => p2p.role === 'host' ? openGuests().length > 0 : !!(p2p.conn && p2p.conn.open);
         const myId = () => p2p.role === 'client' ? p2p.myId : 'h';
+        function meAdm() { return p2p.role === 'client' && !!(p2p.roster || []).find(m => m.id === p2p.myId && m.adm); }   // kurucunun verdiği admin yetkisi
+        function roomNeedsBoth(c) { return ['penalty', 'tennis', 'japan', 'yaso'].includes(c.stadium) || !!(STADIUMS[c.stadium] || {}).sniper; }
+        function roomCanStart(c, sz) { return roomNeedsBoth(c) ? (sz.red >= 1 && sz.blue >= 1) : (sz.red + sz.blue >= 1); }   // klasik haritalarda rakipsiz antrenman serbest
         // Odadakiler: kurucu her zaman ilk sırada ve ev sahibinde
         function roster() {
             if (p2p.role === 'client') return p2p.roster || [];
-            return [{ id: 'h', name: myName() || 'Kurucu', side: 'red' }]
-                .concat(openGuests().filter(g => g.name).map(g => ({ id: g.id, name: g.name, side: g.side })));
+            return [{ id: 'h', name: myName() || 'Kurucu', side: roomCfg.hostSide || 'red', jersey: getJerseyText(), adm: true }]
+                .concat(openGuests().filter(g => g.name).map(g => ({ id: g.id, name: g.name, side: g.side, jersey: g.jersey || '', adm: !!g.admin })));
         }
 
         // Takım mevcudu = o takımdaki gerçek oyuncular + botlar
@@ -12277,23 +12553,25 @@ function stepPhysics() {
             }
             const view = document.getElementById('room-view');
             view.classList.toggle('hidden', !(host || guest));
-            view.classList.toggle('guest', guest);
+            view.classList.toggle('guest', guest && !meAdm());
             const hostMember = members.find(m => m.id === 'h');
             document.getElementById('room-title').textContent = guest ? `${hostMember ? hostMember.name : 'Kurucu'} odası` : 'Odan';
             document.getElementById('p2p-host-info').classList.toggle('hidden', !host);
             const sizes = teamSizes(roomCfg, members);
             const startBtn = document.getElementById('btn-p2p-start');
             startBtn.classList.remove('hidden');
-            startBtn.disabled = sizes.blue < 1 || sizes.red < 1;
-            document.getElementById('room-summary').textContent = startBtn.disabled ? 'Her takımda en az 1 bot ya da oyuncu olmalı.' : roomCfg.stadium === 'penalty' ? 'Penaltıda botlar takımı en fazla 5 kişiye tamamlar. Atıcı ve kaleci sırayla değişir.' : 'Her takımda en fazla 7 oyuncu.';
+            startBtn.disabled = !roomCanStart(roomCfg, sizes);
+            document.getElementById('room-summary').textContent = startBtn.disabled ? 'Her takımda en az 1 bot ya da oyuncu olmalı.' : (sizes.red < 1 || sizes.blue < 1) ? 'Antrenman: karşı takım boş, rakipsiz oynarsın.' : roomCfg.stadium === 'penalty' ? 'Penaltıda botlar takımı en fazla 5 kişiye tamamlar. Atıcı ve kaleci sırayla değişir.' : 'Her takımda en fazla 7 oyuncu.';
             document.getElementById('rm-friend-state').textContent = `${members.length} / ${MAX_PEOPLE} kişi`;
             const LABEL = { red: 'Ev sahibi', blue: 'Deplasman', spec: 'İzleyici' };
             document.getElementById('rm-players').innerHTML = members.map(m => {
                 const who = `<b>${escName(m.name)}${m.id === myId() ? ' (sen)' : ''}</b>`;
-                if (m.id === 'h') return `<div class="rm-p">${who}<small>Kurucu • Ev sahibi</small></div>`;
-                if (!host) return `<div class="rm-p">${who}<small>${LABEL[m.side] || ''}</small></div>`;
                 const btn = (side, text) => `<button type="button" data-g="${m.id}" data-side="${side}" class="${m.side === side ? 'active' : ''}">${text}</button>`;
-                return `<div class="rm-p">${who}${btn('red', 'Takımım')}${btn('blue', 'Rakip')}${btn('spec', 'İzle')}</div>`;
+                const sideBtns = btn('red', 'Takımım') + btn('blue', 'Rakip') + btn('spec', 'İzle');
+                if (m.id === 'h') return host ? `<div class="rm-p">${who}<small>Kurucu</small>${sideBtns}</div>` : `<div class="rm-p">${who}<small>Kurucu • ${LABEL[m.side] || 'Ev sahibi'}</small></div>`;
+                if (!host && !meAdm()) return `<div class="rm-p">${who}<small>${LABEL[m.side] || ''}${m.adm ? ' • 👑 Admin' : ''}</small></div>`;
+                const adm = host ? `<button type="button" data-adm="${m.id}" class="${m.adm ? 'active' : ''}" title="Admin yetkisi ver / al">👑</button>` : '';
+                return `<div class="rm-p">${who}${sideBtns}${adm}</div>`;
             }).join('');
             paintRoom();
         }
@@ -12372,10 +12650,12 @@ function stepPhysics() {
             const peer = p2p.peer;
             // Gelenlerin yerine çekilen botlar geri konur
             if (p2p.role === 'host') (p2p.guests || []).forEach(g => setGuestSide(g, 'spec'));
+            const hadGuests = p2p.role === 'host' && (p2p.guests || []).length > 0;
+            if (hadGuests) (p2p.guests || []).forEach(g => { try { if (g.conn.open) g.conn.send({ type: 'CLOSE' }); } catch (e) {} });   // oda kapanınca herkes haberdar olur
             roomSession++;
-            p2p.peer = null; p2p.conn = null; p2p.role = null;
+            p2p.peer = null; p2p.conn = null; p2p.role = null; p2p.lastHost = 0;
             p2p.guests = []; p2p.roster = []; p2p.myId = null;
-            if (peer) peer.destroy();
+            if (peer) { if (hadGuests) setTimeout(() => { try { peer.destroy(); } catch (e) {} }, 300); else peer.destroy(); }
             if (ownRoomCfg) { Object.assign(roomCfg, ownRoomCfg); ownRoomCfg = null; syncRoomSelects(); }
             document.getElementById('p2p-join-status').textContent = message || '';
             updateRoomUI();
@@ -12386,6 +12666,7 @@ function stepPhysics() {
         // saha kalan kişi sayısına göre küçülür, sona kalan kazanır.
         // Ayrı bir moddur: kendi tuvali, fiziği, botu ve online eşitlemesi vardır.
         // =====================================================================
+        const JK_START_NEAR = 0.42, JK_START_LINE = 1.0;   // başlangıç mesafesi: 0 santra, 1 kale çizgisi
         const JK_LIMIT = 5, JK_R = 15, JK_BR = 10, JK_PR = 8, JK_OUT = 48, JK_MAP = 1.45;   // JK_MAP: saha gerçek boyutta büyür, kamera yakınlaşır
         const JK_COLORS = [['Kırmızı', '#ef4444'], ['Mavi', '#2563eb'], ['Sarı', '#facc15'], ['Yeşil', '#22c55e'], ['Mor', '#d946ef'], ['Turuncu', '#f97316']];
         const jk = { on: false, role: 'local', id: 0, dismissed: 0, s: null, geo: null, geoN: 0, el: null, cv: null, raf: 0, acc: 0, last: 0, tick: 0, seen: 0, kickHeld: false, stick: null, touchKick: false };
@@ -12433,7 +12714,8 @@ function stepPhysics() {
         function jkPlace(anim) {
             const s = jk.s, alive = jkAlive(), geo = jkGeo(alive.length), b = s.ball;
             alive.forEach((p, i) => {
-                const g = geo.goals[i], k = p === s.pl[s.starter] ? 0.42 : 0.68, tx = g.c.x * k, ty = g.c.y * k;
+                const g = geo.goals[i], k = p === s.pl[s.starter] ? JK_START_NEAR : JK_START_LINE,   // gol yiyen santraya yakın, diğerleri kendi kale çizgisinde
+                     tx = g.c.x * k, ty = g.c.y * k;
                 if (anim) { p.sx = p.x; p.sy = p.y; p.tx = tx; p.ty = ty; } else { p.x = tx; p.y = ty; }
                 p.vx = p.vy = 0; p.tt = 0; p.hold = 0; p.plan = null;
                 const d = DIFFICULTIES[s.diff] || DIFFICULTIES.pro;
@@ -12694,7 +12976,7 @@ function stepPhysics() {
             let ix = (tx - p.x - p.vx * 12) / 18, iy = (ty - p.y - p.vy * 12) / 18;
             const m = Math.hypot(ix, iy);
             if (m > 1) { ix /= m; iy /= m; }
-            const sp = Math.min(1, diff.speedMult * (blood ? 1.2 : 1.12));
+            const sp = 1;   // hız herkes için aynı
             return { ix: ix * sp, iy: iy * sp, kick, bot: true };
         }
 
@@ -13110,7 +13392,7 @@ function stepPhysics() {
                 const stad = STADIUMS[settings.stadium] || {}, gx = stad.pitchW / 2, gy = stad.goalH / 2 + 24;
                 window.hzJoyFade(!stad.sniper && !stad.tennis && (hits(gx - 70, -gy, gx + stad.goalDepth, gy) || hits(-gx - stad.goalDepth, -gy, -gx + 70, gy)));
             } catch (_) {}
-        }, 250);
+        }, 90);
         setInterval(() => {
             try {
                 const ids = ['touch-kick-btn', 'touch-pass-btn', 'touch-tackle-btn', 'touch-switch-btn'];
@@ -13126,7 +13408,13 @@ function stepPhysics() {
                     b.style.transition = 'opacity .18s'; b.style.opacity = cov ? '0.34' : '';
                 });
             } catch (_) {}
-        }, 250);
+        }, 90);
+        setInterval(() => {   // TV kamerası sabit olduğu için dokunmatik tuşlar saydam: saha görünsün
+            try {
+                const tc = document.getElementById('touch-controls'), stad = STADIUMS[settings.stadium] || {};
+                if (tc) tc.classList.toggle('tv-cam', !jk.on && matchState !== 'LOBBY' && !!stad.dynamicCam && proCam.mode === 'tv');
+            } catch (_) {}
+        }, 200);
         function jkOpen(role) {
             jkBuild();
             cancelAnimationFrame(jk.raf);
@@ -13243,6 +13531,7 @@ function stepPhysics() {
                 myId: me,
                 seats,
                 names: Object.fromEntries(members.map(m => [m.id, cleanName(m.name)])),
+                jerseys: Object.fromEntries(members.filter(m => cleanJersey(m.jersey)).map(m => [m.id, cleanJersey(m.jersey)])),
                 type: 'online',
                 label: watching ? 'İZLEYİCİ' : 'ODA MAÇI',
                 sizes
@@ -13257,17 +13546,25 @@ function stepPhysics() {
         }
 
         function startHostedMatch() {
+            if (p2p.role === 'client' && meAdm() && p2p.conn && p2p.conn.open) { p2p.conn.send({ type: 'ADM', a: 'start' }); return; }
             if (p2p.role !== 'host') return;
             if (roomCfg.stadium === 'japan') { if (matchState !== 'LOBBY') returnToLobbyGlobal(); jkStartHost(); return; }
             jkStop();
             const members = roster(), sizes = teamSizes(roomCfg, members);
-            if (sizes.red < 1 || sizes.blue < 1) { if (matchState !== 'LOBBY') returnToLobbyGlobal(); return; }
+            if (!roomCanStart(roomCfg, sizes)) { if (matchState !== 'LOBBY') returnToLobbyGlobal(); return; }
             const id = Date.now();
             openGuests().filter(g => g.name).forEach(g => g.conn.send({ type: 'START', cfg: roomCfg, members, you: g.id, id }));
             launchOnlineMatch(roomCfg, members, 'h', id);
         }
 
         // Biri ayrılırsa oda açık kalır; maç sürüyorsa yerine bot geçer
+        const ADM_CFG = { homeId: 'room-home', awayId: 'room-away', redBots: 'room-red-bots', blueBots: 'room-blue-bots', stadium: 'room-stadium', ballPhysics: 'room-ball', difficulty: 'room-diff', durationSec: 'room-duration' };
+        function applyAdminCfg(key, val) {
+            const id = ADM_CFG[key], el = id && document.getElementById(id);
+            if (!el || matchState !== 'LOBBY') return;
+            if (!Array.from(el.options).some(o => o.value === String(val))) return;
+            el.value = String(val); el.dispatchEvent(new Event('change'));
+        }
         function onGuestLeft(g) {
             if (!(p2p.guests || []).includes(g)) return;
             jkGuestLeft(g.id);
@@ -13305,18 +13602,26 @@ function stepPhysics() {
                 conn.on('open', () => { conn.send({ type: 'FULL' }); setTimeout(() => conn.close(), 800); });
                 return;
             }
-            const g = { conn, id: 'g' + (++guestSeq), name: '', side: 'spec', replaced: false, input: { ix: 0, iy: 0, kick: false }, kickLatch: 0, got: 0 };
+            const g = { conn, id: 'g' + (++guestSeq), name: '', side: 'spec', replaced: false, input: { ix: 0, iy: 0, kick: false }, kickLatch: 0, got: 0, cid: '', last: performance.now(), admin: false };
             p2p.guests.push(g);
             const statusEl = document.getElementById('p2p-host-status');
             conn.on('data', (data) => {
                 if (!data || !p2p.guests.includes(g)) return;
+                g.last = performance.now();
                 if (data.type === 'HELLO') {
+                    if (data.jersey !== undefined) g.jersey = cleanJersey(data.jersey);
                     if (g.name) { sendRoomCfg(); return; }
                     const name = cleanName(data.name);
                     if (!name) { conn.close(); onGuestLeft(g); return; }
-                    g.name = name;
+                    g.cid = String(data.cid || '').slice(0, 40);
+                    // Aynı kişi tekrar girdiyse (kopan eski bağlantı hâlâ listede görünüyorsa) eskisini kaldır
+                    const dups = p2p.guests.filter(o => o !== g && o.name && ((g.cid && o.cid === g.cid) || (o.name.toLowerCase() === name.toLowerCase() && performance.now() - o.last > 4000)));
+                    const prev = dups.find(o => o.side !== 'spec');
+                    const prevSide = prev ? prev.side : null, prevAdmin = dups.some(o => o.admin);
+                    dups.forEach(o => { try { o.conn.close(); } catch (e) {} onGuestLeft(o); });
+                    g.name = name; g.admin = prevAdmin;
                     const count = side => roster().filter(m => m.id !== g.id && m.side === side).length;
-                    setGuestSide(g, count('red') < count('blue') ? 'red' : 'blue');
+                    setGuestSide(g, prevSide || (count('red') < count('blue') ? 'red' : 'blue'));
                     statusEl.textContent = matchState === 'LOBBY' ? `${name} geldi! Takımını seçip maçı başlat.` : `${name} geldi, sıradaki maça katılacak.`;
                     updateRoomUI();
                     sendRoomCfg();
@@ -13324,12 +13629,18 @@ function stepPhysics() {
                     if (data.kick) g.kickLatch = 7;
                     if (data.n && data.n < g.inN) return;          // sırası bozulan eski girdi yok sayılır
                     g.inN = data.n; g.input = data;
+                } else if (data.type === 'JERSEY') {
+                    g.jersey = cleanJersey(data.jersey);
                 } else if (data.type === 'EMOTE') {
                     const pid = players.findIndex(pl => pl.ctl === g.id);
                     if (activeMatch.type !== 'online' || pid < 0) return;
                     const text = String(data.text).slice(0, 40);
                     triggerPlayerEmote(players[pid].id, text);
                     broadcast({ type: 'EMOTE', pid, text }, g.id);
+                } else if (data.type === 'ADM' && g.admin && g.name) {   // kurucunun verdiği yetkiyle oda yönetimi
+                    if (data.a === 'start') { if (matchState === 'LOBBY' && !jk.on) startHostedMatch(); }
+                    else if (data.a === 'side') { const t = guestOf(data.id); if (t && t.name && ['red', 'blue', 'spec'].includes(data.side)) { setGuestSide(t, data.side); updateRoomUI(); sendRoomCfg(); } }
+                    else if (data.a === 'cfg') applyAdminCfg(data.key, data.val);
                 } else if (data.type === 'SKIP') {
                     if (matchState === 'REPLAY' && canSkipReplay(g.id)) finishGoalReplay();
                 } else handlePingMessage(conn, data);
@@ -13364,7 +13675,7 @@ function stepPhysics() {
         }
         function renderPublicRooms() {
             const list = document.getElementById('pub-list');
-            const rooms = PUB_CODES.filter(c => pub.rooms.has(c)).map(c => [c, pub.rooms.get(c)]);
+            const rooms = PUB_CODES.filter(c => pub.rooms.has(c) && Date.now() - (pub.rooms.get(c).t || 0) < 35000).map(c => [c, pub.rooms.get(c)]);
             list.innerHTML = rooms.map(([code, r]) => {
                 const full = r.people >= r.max;
                 return `<div class="pub-room"><div><b>${escName(r.name)} odası</b><small>${escText(r.home)} - ${escText(r.away)} • ${escText(r.size)} • ${Number(r.people) || 1}/${Number(r.max) || MAX_PEOPLE} kişi • ${r.playing ? 'Maçta' : 'Bekliyor'}</small></div><button type="button" class="hud-btn" data-code="${code}" ${full ? 'disabled' : ''}>${full ? 'Dolu' : 'Katıl'}</button></div>`;
@@ -13393,7 +13704,7 @@ function stepPhysics() {
                         conn.on('open', () => conn.send({ type: 'Q' }));
                         conn.on('data', d => {
                             if (pub.peer !== peer || !d || d.type !== 'INFO') return;
-                            found.add(code); pub.rooms.set(code, d);
+                            found.add(code); d.t = Date.now(); pub.rooms.set(code, d);
                             renderPublicRooms();
                             conn.close();
                         });
@@ -13407,6 +13718,22 @@ function stepPhysics() {
                 }, 7000);
             }, fail);
         }
+        // Kalp atışı: kopan bağlantılar (kapanmış oda, hayalet oyuncu) birkaç saniye içinde temizlenir
+        setInterval(() => {
+            try {
+                const now = performance.now();
+                if (p2p.role === 'host') {
+                    broadcast({ type: 'HB' });
+                    if (!document.hidden) (p2p.guests || []).slice().forEach(g => { if (now - g.last > 90000) { try { g.conn.close(); } catch (e) {} onGuestLeft(g); } });
+                } else if (p2p.role === 'client' && p2p.conn && p2p.conn.open) {
+                    p2p.conn.send({ type: 'HB' });
+                    if (!document.hidden && p2p.lastHost > 0 && now - p2p.lastHost > 90000) onPeerLost('Kurucuyla bağlantı koptu.');
+                }
+                const before = pub.rooms.size;
+                pub.rooms.forEach((r, c) => { if (Date.now() - (r.t || 0) > 35000) pub.rooms.delete(c); });
+                if (pub.rooms.size !== before) renderPublicRooms();
+            } catch (e) {}
+        }, 2000);
         document.getElementById('btn-pub-refresh').addEventListener('click', scanPublicRooms);
         document.getElementById('pub-list').addEventListener('click', e => {
             const b = e.target.closest('button[data-code]');
@@ -13431,6 +13758,7 @@ function stepPhysics() {
             const isPublic = document.getElementById('p2p-public').checked;
             const freeCodes = shuffleArray(PUB_CODES);
             leaveOnlineRoom();
+            roomCfg.hostSide = 'red';
             // Oda hemen açılır; bağlantı kodu arka planda hazırlanır
             p2p.role = 'host';
             const session = roomSession;
@@ -13539,7 +13867,7 @@ function stepPhysics() {
                         conn.on('open', () => {
                             if (!current() || p2p.conn !== conn) return;
                             statusEl.textContent = 'Bağlantı kuruldu, odaya giriliyor...';
-                            const hello = () => { try { conn.send({ type: 'HELLO', name: myName() }); } catch (e) {} };
+                            const hello = () => { try { conn.send({ type: 'HELLO', name: myName(), jersey: getJerseyText(), cid: MY_CID }); } catch (e) {} };
                             hello();
                             // HELLO kaybolursa kurucudan cevap gelene kadar tekrar gönder
                             helloTimer = setInterval(() => { if (settled || done || !current()) clearInterval(helloTimer); else hello(); }, 1500);
@@ -13547,6 +13875,7 @@ function stepPhysics() {
 
                         conn.on('data', (data) => {
                             if (!data || p2p.conn !== conn) return;
+                            p2p.lastHost = performance.now();
                             if (data.type === 'LOBBY' || data.type === 'START' || data.type === 'FULL') { settled = true; cleanup(); }
                             if (data.type === 'LOBBY') {
                                 p2p.myId = data.you; p2p.roster = data.members;
@@ -13559,6 +13888,8 @@ function stepPhysics() {
                             } else if (data.type === 'END') {
                                 if (jk.role === 'client') jkStop();
                                 if (matchState !== 'LOBBY') returnToLobbyGlobal();
+                            } else if (data.type === 'CLOSE') {
+                                onPeerLost('Kurucu odayı kapattı.');
                             } else if (data.type === 'FULL') {
                                 leaveOnlineRoom(`Oda dolu (en fazla ${MAX_PEOPLE} kişi).`);
                             } else if (data.type === 'JK') {
@@ -13645,6 +13976,7 @@ function stepPhysics() {
             });
             netView.has = true;
             if (data.yz !== undefined) yz.owner = data.yz || null;
+            if (data.cx !== undefined) chaosFollow(data.cx);
             if (data.ctl) players.forEach((p, i) => setCtl(p, data.ctl[i] || null));
             updateScoreboardHUD();
             if (data.over) {
@@ -13688,12 +14020,14 @@ function stepPhysics() {
             }
             if (switchingOn()) nextTarget(myPlayer(), stad);
             netView.age++;
-            const ext = netView.age <= 8; // paket gecikirse en fazla 8 kare ileri tahmin
+            const touchNet = matchMedia('(pointer:coarse)').matches;   // yeni yumuşatma yalnız telefon/tablette
+            const ext = netView.age <= (touchNet ? 15 : 8); // paket gecikirse en fazla 15 kare (0,25 sn) ileri tahmin
             const bDamp = ballDampOf(stad);
             const nb = netView.ball;
             if (ext) { nb.vx *= bDamp; nb.vy *= bDamp; nb.x += nb.vx; nb.y += nb.vy; }
             const bd = Math.hypot(nb.x - ball.x, nb.y - ball.y);
-            const bk = bd > 70 ? 1 : 0.45;
+            if (ext && touchNet) { ball.x += nb.vx; ball.y += nb.vy; }   // önce kendi hızıyla akar, sonra hatayı yumuşakça kapatır
+            const bk = bd > 70 ? 1 : (touchNet ? 0.25 : 0.45);
             ball.x += (nb.x - ball.x) * bk;
             ball.y += (nb.y - ball.y) * bk;
             ball.vx = nb.vx; ball.vy = nb.vy;
@@ -13724,7 +14058,8 @@ function stepPhysics() {
                     netRemember(p, netView.hist);
                 } else {
                     const err = Math.hypot(t.x - p.x, t.y - p.y);
-                    const k = err > 70 ? 1 : 0.4;
+                    if (ext && touchNet) { p.x += t.vx; p.y += t.vy; }
+                    const k = err > 70 ? 1 : (touchNet ? 0.22 : 0.4);
                     p.x += (t.x - p.x) * k;
                     p.y += (t.y - p.y) * k;
                     p.vx = t.vx; p.vy = t.vy;
@@ -13770,6 +14105,7 @@ function stepPhysics() {
                     bx: Math.round(ball.x * 10) / 10,
                     by: Math.round(ball.y * 10) / 10,
                     yz: yzOn() ? (yz.owner || 0) : undefined,
+                    cx: chaosStad() ? chaos.id : undefined,
                     pn: penOn() ? penNetState() : undefined,
                     pl: players.map(p => ({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, vx: Math.round(p.vx * 100) / 100, vy: Math.round(p.vy * 100) / 100, k: p.kickActive, st: p.stagger || 0, sl: p.yzSlide || undefined, wd: p.yzWind || undefined }))
                 });
@@ -14258,6 +14594,13 @@ function stepPhysics() {
                 settings.stadium = 'tennis'; settings.teamSize = tnSize; settings.durationSec = tnTime;
                 document.getElementById('btn-start-friendly').click();
             });
+            let chSize = 1;
+            tnPick('fun-ch-size', v => chSize = v);
+            document.getElementById('fun-chaos').addEventListener('click', () => {
+                if (!funPrev) funPrev = { stadium: settings.stadium, teamSize: settings.teamSize };
+                settings.stadium = 'chaos'; settings.teamSize = chSize;
+                document.getElementById('btn-start-friendly').click();
+            });
 
             let pnSize = 1, pnShots = 5, pnWin = 0;
             tnPick('fun-pn-size', v => pnSize = v); const pnDesc = { s: n => `Her takım ${n} penaltı atar, en çok gol atan kazanır. Eşitlik bozulana kadar atışlar sürer.`, w: n => `İlk ${n} gole ulaşan kazanır. Her turda iki takım da atar; ikisi de ${n} gole ulaşırsa fark çıkan ilk turda öndeki kazanır.` };
@@ -14619,17 +14962,21 @@ function stepPhysics() {
                         toggleMatchPause();
                     }
                 }
-                if (!keys[e.code] && ['Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(e.code)) { kickTapFrames = 7; kickConsumed = false; }
-                if (!keys[e.code] && !e.repeat && matchState !== 'LOBBY') {
-                    if (YZ_PASS_KEYS.includes(e.code)) yzSeq.p++;
-                    if (YZ_SHOT_KEYS.includes(e.code)) yzSeq.s++;
-                    if (YZ_TACKLE_KEYS.includes(e.code)) yzSeq.t++;
+                let code = e.code;
+                const tg = e.target && e.target.tagName;
+                if (YZ_KEYMAP[code] && yzOn() && matchState !== 'LOBBY' && tg !== 'INPUT' && tg !== 'TEXTAREA') code = YZ_KEYMAP[code];
+                if (!keys[code] && ['Space', 'KeyX', 'ShiftLeft', 'ShiftRight', 'Enter'].includes(code)) { kickTapFrames = 7; kickConsumed = false; }
+                if (!keys[code] && !e.repeat && matchState !== 'LOBBY') {
+                    if (YZ_PASS_KEYS.includes(code)) yzSeq.p++;
+                    if (YZ_SHOT_KEYS.includes(code)) yzSeq.s++;
+                    if (YZ_TACKLE_KEYS.includes(code)) yzSeq.t++;
                 }
-                keys[e.code] = true;
+                keys[code] = true;
             });
 
             window.addEventListener('keyup', (e) => {
                 keys[e.code] = false;
+                if (YZ_KEYMAP[e.code]) keys[YZ_KEYMAP[e.code]] = false;
             });
 
             // Yüksek Hassasiyetli Multi-Touch Joystick ve Şut Butonu
@@ -14781,7 +15128,7 @@ function stepPhysics() {
         }
 
         function handleResize() {
-            const dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.5 : 2);
+            const dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.75 : 2);
             canvas.width = Math.floor(window.innerWidth * dpr);
             canvas.height = Math.floor(window.innerHeight * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -15327,9 +15674,13 @@ function stepPhysics() {
                 addEventListener('DOMContentLoaded', sync);
             })();
 
+            ['input', 'change'].forEach(ev => $('user-jersey-input').addEventListener(ev, () => {
+                try { if (p2p.role === 'client' && p2p.conn && p2p.conn.open) p2p.conn.send({ type: 'JERSEY', jersey: getJerseyText() }); } catch (_) {}
+            }));
             const bar = $('emote-bar');
-            $('emote-toggle').addEventListener('click', () => bar.classList.toggle('open'));
-            bar.querySelectorAll('.emote-btn').forEach(b => b.addEventListener('click', () => bar.classList.remove('open')));
+            $('emote-toggle').addEventListener('click', () => { bar.classList.remove('open-p'); bar.classList.toggle('open'); });
+            $('praise-toggle').addEventListener('click', () => { bar.classList.remove('open'); bar.classList.toggle('open-p'); });
+            bar.querySelectorAll('.emote-btn').forEach(b => b.addEventListener('click', () => bar.classList.remove('open', 'open-p')));
 
             const kick = $('touch-kick-btn');
             kick.addEventListener('touchstart', () => { kick.classList.add('down'); if (navigator.vibrate) navigator.vibrate(12); }, { passive: true });
@@ -15423,24 +15774,147 @@ window.HZ_SFX={tribun:"SUQzBAAAAAAAN1RQRTEAAAAKAAADQXVkaW9MYWIAVFNTRQAAAA8AAANMY
 <div class="yk-acts"><button type="button" class="primary-btn" id="yk-play">MAÇI OYNA</button><button type="button" class="hud-btn" id="yk-sim">MAÇI SİMÜLE ET</button><button type="button" class="primary-btn" id="yk-next">SONRAKİ TUR</button><button type="button" class="hud-btn" id="yk-new">YENİ TURNUVA</button><button type="button" class="hud-btn" id="yk-close">KAPAT</button></div>
 </div>
 </div></div>
+<style>
+#rc-view{--bg:#0a0f1e;--fg:#e8f1ff;--ac:#ffd23f;position:fixed;inset:0;z-index:5000;display:none;background:#0a0f1e;color:#e8f1ff;font:600 14px system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#rc-view canvas{position:fixed;inset:0;width:100%;height:100%}
+#rc-view .o{position:fixed;pointer-events:none;text-shadow:0 1px 3px #000}
+#rc-view #rc-hud{left:10px;top:calc(10px + env(safe-area-inset-top,0px));line-height:1.5;font-size:15px}
+#rc-view #rc-board{right:10px;top:calc(10px + env(safe-area-inset-top,0px));font-size:12px;text-align:right;line-height:1.35;max-width:48vw}
+#rc-view #rc-bt{color:var(--ac);margin-bottom:3px}
+#rc-view #rc-cd{left:0;right:0;top:36%;text-align:center;font-size:min(30vw,170px);font-weight:900;color:var(--ac)}
+#rc-view .rcpop{animation:rcpop .9s ease-out}
+@keyframes rcpop{from{transform:scale(2.2);opacity:0}30%{opacity:1}to{transform:scale(1);opacity:.9}}
+#rc-view #rc-sta{left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));width:min(55vw,300px);height:9px;transform:translateX(-50%);background:#fff2;border-radius:5px;overflow:hidden}
+#rc-view #rc-sta i{display:block;height:100%;width:100%;background:var(--ac)}
+#rc-view #rc-sp{position:fixed;right:18px;bottom:calc(40px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;border:3px solid var(--ac);background:#ffd23f33;color:var(--ac);font:800 14px system-ui;touch-action:none}
+#rc-view .rcpn{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;background:#0a0f1ee6;text-align:center;padding:20px;overflow:auto}
+#rc-view .rcpn.h{display:none}
+#rc-view h1{font-size:30px}
+#rc-view ol{text-align:left;line-height:1.7;padding-left:28px}
+#rc-view li.me{color:var(--ac)}
+#rc-view input,#rc-view .rcpn button{font:inherit;font-size:16px;padding:11px 20px;border-radius:10px;border:2px solid var(--ac);background:#0008;color:var(--fg);text-align:center}
+#rc-view .rcpn button{background:var(--ac);color:#111;font-weight:800}
+#rc-view small{opacity:.7;max-width:360px}
+#rc-view #rc-jb{position:absolute;left:max(48px,env(safe-area-inset-left,0px));bottom:calc(72px + env(safe-area-inset-bottom,0px));width:104px;height:104px;border-radius:50%;background:#ffffff14;border:2px solid #ffffff44;touch-action:none;display:flex;align-items:center;justify-content:center}
+#rc-view #rc-jk{width:44px;height:44px;border-radius:50%;background:#ffffff66;border:2px solid #fff;pointer-events:none}
+#rc-view #rc-sta{left:auto;right:18px;transform:none;width:84px;bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+#rc-view #rc-sp{pointer-events:none}
+</style>
 <script>
-// Ölçüm göstergesi: yalnızca adresin sonuna ?fps eklenince görünür
-(function () {
-    var q = location.search; try { q += window.top.location.search; } catch (e) {}
-    if (!/[?&]fps/.test(q)) return;
-    var d = document.createElement('div');
-    d.style.cssText = 'position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:99999;background:#000c;color:#0f0;font:700 12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
-    document.body.appendChild(d);
-    var last = performance.now(), t0 = last, n = 0, worst = 0, slow = 0;
-    (function f(now) {
-        now = now || performance.now();
-        var dt = now - last; last = now; n++; if (dt > worst) worst = dt; if (dt > 25) slow++;
-        if (now - t0 >= 2000) {
-            d.textContent = 'v3 | FPS ' + Math.round(n * 1000 / (now - t0)) + ' | en uzun kare ' + Math.round(worst) + ' ms | geciken ' + slow;
-            t0 = now; n = 0; worst = 0; slow = 0;
-        }
-        requestAnimationFrame(f);
-    })();
+(function(){
+const $=id=>document.getElementById('rc-'+id);
+const V=document.createElement('div');V.id='rc-view';
+V.innerHTML=`<canvas id="rc-c"></canvas><div id="rc-hud" class="o"></div><div id="rc-board" class="o"><div id="rc-bt"></div><div id="rc-bl"></div></div><div id="rc-cd" class="o"></div><div id="rc-sta" class="o"><i></i></div><div id="rc-jb"><i id="rc-jk"></i></div><button id="rc-sp">⚡ SPRINT</button><button id="rc-pb" style="position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:10px;border:0;background:#0f172a;color:#fff;font-size:18px" aria-label="Duraklat">⏸</button><div id="rc-ps" class="rcpn h"><h1>Duraklatıldı</h1><button onclick="rcResume()">Devam</button><button onclick="rcStart()">Yeniden Başla</button><button onclick="rcClose()">Menüye Dön</button></div><div id="rc-rs" class="rcpn h"></div>`;
+document.body.appendChild(V);
+const C=$('c'),X=C.getContext('2d');let on=false,paused=false,raf=0;
+let W,H,DPR;const rs=()=>{DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;C.width=W*DPR;C.height=H*DPR};addEventListener('resize',rs);rs();
+// Pist orta hattı (görsel koordinatları) [x,y,yarıgenişlik]
+const P=[[588,390,47],[720,390,47],[845,390,47],[954,453,40],[1058,589,40],[1085,615,40],[1250,662,39],[1420,706,39],[1462,722,39],[1483,768,38],[1464,805,38],[1344,895,38],[1319,945,38],[1335,990,38],[1400,1005,39],[1450,989,39],[1570,950,39],[1700,905,39],[1724,872,40],[1835,590,40],[1945,312,40],[1951,268,40],[1925,198,40],[1852,162,38],[1802,175,38],[1662,248,38],[1610,262,40],[1530,242,45],[1487,150,50],[1513,85,50],[1580,37,40],[1700,37,38],[2037,37,38],[2071,55,38],[2290,308,38],[2491,540,38],[2500,600,40],[2475,682,40],[2270,853,40],[2060,1025,40],[2032,1060,39],[2020,1135,39],[2015,1170,40],[1960,1195,40],[1900,1197,40],[1830,1192,40],[1770,1192,40],[1740,1200,40],[1705,1255,39],[1665,1326,39],[1625,1385,42],[1555,1412,44],[1490,1393,44],[1440,1363,42],[1362,1335,42],[1217,1335,42],[700,1335,42],[130,1335,42],[70,1318,42],[53,1240,42],[62,1200,40],[95,1150,38],[150,1000,38],[215,828,38],[200,775,38],[130,750,38],[60,720,36],[38,695,34],[34,640,35],[62,560,38],[92,480,44],[125,415,46],[200,390,47],[300,390,47]];
+const D0=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/130);for(let k=0;k<n;k++){const t=k/n;D0.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t])}});
+const N0=D0.length,T=[];
+D0.forEach((p1,i)=>{const p0=D0[(i+N0-1)%N0],p2=D0[(i+1)%N0],p3=D0[(i+2)%N0],m=Math.max(1,Math.round(Math.hypot(p2[0]-p1[0],p2[1]-p1[1])/10));for(let k=0;k<m;k++){const t=k/m,t2=t*t,t3=t2*t,f=j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3);T.push({x:f(0),y:f(1),w:f(2)})}});
+const M=T.length;
+T.forEach((p,i)=>{const a=T[(i+M-1)%M],b=T[(i+1)%M],tx=b.x-a.x,ty=b.y-a.y,l=Math.hypot(tx,ty)||1;p.nx=-ty/l;p.ny=tx/l});
+const side=s=>{const p=new Path2D();T.forEach((q,i)=>p[i?'lineTo':'moveTo'](q.x+q.nx*q.w*s,q.y+q.ny*q.w*s));p.closePath();return p};
+const LP=side(1),RP=side(-1),RD=new Path2D(),CP=new Path2D(),FL=new Path2D(),GR=new Path2D();
+RD.addPath(LP);RD.addPath(RP);T.forEach((q,i)=>CP[i?'lineTo':'moveTo'](q.x,q.y));CP.closePath();
+FL.moveTo(T[0].x+T[0].nx*T[0].w,T[0].y+T[0].ny*T[0].w);FL.lineTo(T[0].x-T[0].nx*T[0].w,T[0].y-T[0].ny*T[0].w);
+// Başlangıç yuvaları (haritadaki kutular)
+const SL=[[528,372],[515,409],[494,372],[481,409],[459,372],[446,409],[425,372],[412,409],[391,372],[378,409],[356,372],[343,409]];
+SL.forEach(([x,y])=>{GR.moveTo(x-9,y-9);GR.lineTo(x+9,y-9);GR.lineTo(x+9,y+9);GR.lineTo(x-9,y+9)});
+const RAD=13,A=.25,S=.35,DMP=.946,DT=1000/60,NAMES=['Efe','Zeynep','Kaan','Mert','Deniz','Ece','Burak','Selin','Arda','Cem','Yağmur'];
+let R=[],FIN=[],nf=0,winT=0,mi=0,st='menu',cdT=0,lastN=0,raceT=0,tick=0,joy=null;const cam={x:588,y:390};
+const fmt=t=>{const m=t/60000|0,s=t%60000/1000;return m+':'+(s<10?'0':'')+s.toFixed(3)};
+let AC;const beep=(f,d=.15)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}};
+const show=(t,ms)=>{const e=$('cd');e.textContent=t;e.style.fontSize=String(t).length>2?'min(15vw,90px)':'';e.classList.remove('rcpop');void e.offsetWidth;e.classList.add('rcpop');if(ms)setTimeout(()=>{if(e.textContent==t)e.textContent=''},ms)};
+// Girdi
+const K={},inp={x:0,y:0,sp:0,b:0};
+addEventListener('keydown',e=>{if(!on)return;K[e.code]=1;if(/^(Space|Arrow|Escape)/.test(e.code)){e.preventDefault();e.stopPropagation()}if(e.code=='Escape'&&!e.repeat)pause(!paused)},true);addEventListener('keyup',e=>{if(on)K[e.code]=0},true);
+const JB=$('jb'),JK=$('jk'),SB=$('sp'),JR=40;let jid=null,sid=null;
+const jm=(x,y)=>{const r=JB.getBoundingClientRect();let dx=x-r.left-r.width/2,dy=y-r.top-r.height/2;const l=Math.hypot(dx,dy);if(l>JR){dx*=JR/l;dy*=JR/l}joy={x:dx,y:dy};JK.style.transform=`translate(${dx}px,${dy}px)`};
+const jend=()=>{jid=null;joy=null;JK.style.transform='translate(0,0)'};
+const send=()=>{sid=null;inp.b=0;SB.style.background=''};
+// Tüm dokunuşlar tek yerden: sol taraf joystick, sağ taraf sprint. Parmak kalkmadıkça hiçbiri bırakılmaz.
+V.addEventListener('touchstart',e=>{if(e.target.closest('.rcpn,#rc-pb'))return;e.preventDefault();
+ for(const t of e.changedTouches){const r=JB.getBoundingClientRect();
+  if(t.clientX<innerWidth*.55){if(jid===null&&Math.hypot(t.clientX-r.left-r.width/2,t.clientY-r.top-r.height/2)<130){jid=t.identifier;jm(t.clientX,t.clientY)}}
+  else if(sid===null){sid=t.identifier;inp.b=1;SB.style.background='#ffd23f99'}}},{passive:false});
+V.addEventListener('touchmove',e=>{if(e.target.closest('.rcpn,#rc-pb'))return;e.preventDefault();for(const t of e.changedTouches)if(t.identifier===jid)jm(t.clientX,t.clientY)},{passive:false});
+const te=e=>{const al=[...e.touches].map(t=>t.identifier);if(jid!==null&&jid!=='m'&&!al.includes(jid))jend();if(sid!==null&&!al.includes(sid))send()};
+V.addEventListener('touchend',te);V.addEventListener('touchcancel',te);
+JB.addEventListener('mousedown',e=>{jid='m';jm(e.clientX,e.clientY)});
+addEventListener('mousemove',e=>{if(jid==='m')jm(e.clientX,e.clientY)});
+addEventListener('mouseup',()=>{if(jid==='m')jend()});
+if(!(('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches))JB.style.display='none';
+function readInp(){let x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0),y=(K.KeyS||K.ArrowDown?1:0)-(K.KeyW||K.ArrowUp?1:0);if(joy){const l=Math.hypot(joy.x,joy.y);if(l>6){const q=Math.min(1,l/30);x=joy.x/l*q;y=joy.y/l*q}}inp.x=x;inp.y=y;inp.sp=K.ShiftLeft||K.ShiftRight||K.Space||inp.b}
+// Pist üzerinde en yakın nokta (son indeksin çevresinde aranır)
+function seg(r){let b=1e18,bi=r.i,bx=0,by=0,bw=40;for(let o=-6;o<=14;o++){const j=(r.i+o+M)%M,a=T[j],c=T[(j+1)%M],sx=c.x-a.x,sy=c.y-a.y;let t=((r.x-a.x)*sx+(r.y-a.y)*sy)/(sx*sx+sy*sy);t=t<0?0:t>1?1:t;const px=a.x+sx*t,py=a.y+sy*t,d=(r.x-px)**2+(r.y-py)**2;if(d<b){b=d;bi=j;bx=px;by=py;bw=a.w+(c.w-a.w)*t}}return{i:bi,x:bx,y:by,w:bw,d:Math.sqrt(b)}}
+function start(){
+ $('rs').classList.add('h');const nm=(((document.getElementById('p2p-name')||{}).value||'').trim()||'Sen').slice(0,12),nn=NAMES.slice().sort(()=>Math.random()-.5);
+ mi=Math.random()*12|0;R=[];FIN=[];nf=0;winT=0;
+ for(let k=0;k<12;k++){const me=k===mi,r={x:SL[k][0],y:SL[k][1],vx:0,vy:0,me,n:me?nm:nn.pop(),c:me?'#ff3b3b':`hsl(${(k*47+30)%360} 80% 58%)`,sta:100,ex:0,lap:-1,sk:.9+Math.random()*.1,rt:100+Math.random()*350,ph:Math.random()*3,lane:Math.random()*1.2-.6,sp:0,i:0};let b=1e18;T.forEach((p,i)=>{const d=(p.x-r.x)**2+(p.y-r.y)**2;if(d<b){b=d;r.i=i}});R.push(r)}
+ st='cd';cdT=0;lastN=0;raceT=0;$('bl').innerHTML='';$('bt').textContent='';cam.x=R[mi].x;cam.y=R[mi].y;beep(300,.05)}
+function end(){st='done';const rest=R.filter(r=>!r.fin).sort((a,b)=>(b.lap*M+b.i)-(a.lap*M+a.i)),li=(r,t)=>`<li class="${r.me?'me':''}">${r.n} — <b>${t}</b></li>`;
+ $('rs').innerHTML='<h1>🏆 Sonuçlar</h1><ol>'+FIN.map(r=>li(r,fmt(r.t))).join('')+rest.map(r=>li(r,'DNF')).join('')+'</ol><button onclick="rcStart()">Tekrar Yarış</button><button onclick="rcClose()">Menüye Dön</button>';$('rs').classList.remove('h')}
+function step(){
+ if(st==='cd'){cdT+=DT;const n=5-(cdT/1000|0);if(n!==lastN&&n>0){lastN=n;show(n);beep(440)}if(cdT>=5000){st='race';raceT=0;show('BAŞLA!',900);beep(880,.5)}return}
+ if(st!=='race')return;
+ raceT+=DT;readInp();
+ for(const r of R){
+  let ax=0,ay=0,sp=false,k=1;const s=seg(r);
+  if(r.me&&!r.fin){const m=Math.hypot(inp.x,inp.y);if(m>0){const q=Math.min(1,m);ax=-inp.y/m*q;ay=inp.x/m*q}sp=!!inp.sp}
+  else{
+   const v0=Math.hypot(r.vx,r.vy),L=8+Math.min(10,v0*2.2)|0,t=T[(s.i+L)%M],t1=T[(s.i+5)%M],t2=T[(s.i+30)%M];
+   const ang=Math.asin(Math.max(-1,Math.min(1,t1.nx*t2.ny-t1.ny*t2.nx))),apex=Math.sign(ang)*Math.min(.7,Math.abs(ang)*1.4);   // viraj yönü: iç çizgiyi tut
+   r.lane=Math.max(-.6,Math.min(.6,r.lane+(Math.random()-.5)*.02));const ln=r.lane*.4+apex*.6;
+   let dx=t.x+t.nx*t.w*ln-r.x,dy=t.y+t.ny*t.w*ln-r.y,m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;
+   for(const q of R){if(q===r||q.fin)continue;const ex=r.x-q.x,ey=r.y-q.y,ed=Math.hypot(ex,ey);if(ed>0&&ed<58){const w=(58-ed)/58*1.2;dx+=ex/ed*w;dy+=ey/ed*w}}   // öndekinden / yandakinden kaç
+   if(s.d>s.w*.7){dx+=(s.x-r.x)/s.d*.9;dy+=(s.y-r.y)/s.d*.9}   // duvara yaklaşınca merkeze dön
+   m=Math.hypot(dx,dy)||1;ax=dx/m;ay=dy/m;
+   const sharp=Math.abs(ang)>.8,me=R[mi],rb=1+Math.max(-.04,Math.min(.05,((me.lap*M+me.i)-(r.lap*M+r.i))/M*.25));
+   k=r.sk*rb*(sharp&&v0>3.8?.55:1);if(raceT<r.rt)k=0;
+   sp=!sharp&&Math.abs(ang)<.4&&r.sta>35&&((raceT/1500+r.ph)|0)%4!==0}
+  if(r.fin){k=.6;sp=false}
+  if(sp&&!r.ex&&r.sta>0){r.sta-=.6;if(r.sta<=0)r.ex=1}else{sp=false;r.sta=Math.min(100,r.sta+.25);if(r.ex&&r.sta>25)r.ex=0}
+  const a=(sp?S:A)*k;r.vx=(r.vx+ax*a)*DMP;r.vy=(r.vy+ay*a)*DMP;r.x+=r.vx;r.y+=r.vy;r.sp=sp;
+  const c=seg(r),lim=c.w-RAD;
+  if(c.d>lim){const nx=(c.x-r.x)/c.d,ny=(c.y-r.y)/c.d;r.x=c.x-nx*lim;r.y=c.y-ny*lim;const vn=r.vx*nx+r.vy*ny;if(vn<0){r.vx-=1.4*vn*nx;r.vy-=1.4*vn*ny}r.vx*=.985;r.vy*=.985}
+  if(c.i<r.i-M/2)r.lap++;else if(c.i>r.i+M/2)r.lap--;r.i=c.i;
+  if(r.lap>=3&&!r.fin){r.fin=1;r.t=raceT;r.rank=++nf;FIN.push(r);if(nf===1)winT=raceT;
+   $('bl').innerHTML=FIN.map(f=>`${f.rank}. ${f.me?'<b>'+f.n+'</b>':f.n} ${fmt(f.t)}`).join('<br>');if(r.me)show(r.rank+'. sıra! 🏁',2500)}
+ }
+ for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const a=R[i],b=R[j];if(a.fin||b.fin)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<2*RAD&&d>0){const nx=dx/d,ny=dy/d,ov=(2*RAD-d)/2;a.x+=nx*ov;a.y+=ny*ov;b.x-=nx*ov;b.y-=ny*ov;const rel=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rel<0){const q=-.75*rel;a.vx+=q*nx;a.vy+=q*ny;b.vx-=q*nx;b.vy-=q*ny}}}
+ if(nf===12||(winT&&raceT-winT>25000))end();
+}
+function hud(){const me=R[mi];if(!me)return;const key=r=>r.fin?1e9-r.rank:r.lap*M+r.i,mk=key(me),pos=1+R.filter(r=>key(r)>mk).length;
+ $('hud').innerHTML=`TUR ${Math.min(3,Math.max(1,me.lap+1))}/3<br>SIRA ${pos}/12<br>${fmt(me.fin?me.t:raceT)}`;$('sta').firstElementChild.style.width=me.sta+'%';
+ $('bt').textContent=winT&&st==='race'?'Kalan süre: '+Math.max(0,Math.ceil((25000-(raceT-winT))/1000))+' sn':''}
+function draw(){
+ X.setTransform(DPR,0,0,DPR,0,0);X.fillStyle='#0a0f1e';X.fillRect(0,0,W,H);
+ const me=R[mi];if(me){const tx=me.x+me.vx*12,ty=me.y+me.vy*12;cam.x+=(tx-cam.x)*.1;cam.y+=(ty-cam.y)*.1}
+ const z=Math.max(.75,Math.min(1.5,Math.min(W,H)/520));
+ X.translate(W/2,H/2);X.rotate(-Math.PI/2);X.scale(z,z);X.translate(-cam.x,-cam.y);
+ X.lineJoin='round';X.fillStyle='#212a42';X.fill(RD,'evenodd');
+ X.strokeStyle='#4ad8ff22';X.lineWidth=12;X.stroke(LP);X.stroke(RP);
+ X.strokeStyle='#e8f1ff';X.lineWidth=2.5;X.stroke(LP);X.stroke(RP);
+ X.strokeStyle='#ffffff1c';X.lineWidth=2;X.setLineDash([16,22]);X.stroke(CP);
+ X.strokeStyle='#fff';X.lineWidth=10;X.setLineDash([5,5]);X.stroke(FL);X.setLineDash([]);
+ X.strokeStyle='#e8f1ff99';X.lineWidth=1.5;X.stroke(GR);
+ for(const r of R){X.beginPath();X.arc(r.x,r.y,RAD,0,7);X.fillStyle=r.c;X.fill();X.lineWidth=r.me?3:2;X.strokeStyle=r.me?'#ffd23f':'#fff';X.stroke();
+  if(r.sp){X.beginPath();X.arc(r.x,r.y,RAD+5,0,7);X.strokeStyle='#ffd23f88';X.lineWidth=2;X.stroke()}
+  X.save();X.translate(r.x,r.y);X.rotate(Math.PI/2);X.fillStyle=r.me?'#ffd23f':'#fff';X.font='11px system-ui';X.textAlign='center';X.fillText(r.n,0,-RAD-6);X.restore()}
+ X.setTransform(DPR,0,0,DPR,0,0);
+ 
+}
+let last=0,acc=0;
+function loop(t){if(!on)return;raf=requestAnimationFrame(loop);acc+=Math.min(100,t-last);last=t;if(!paused){while(acc>=DT){step();acc-=DT;if(++tick%5==0)hud()}}else acc=0;draw()}
+function pause(v){if(!on||st==='menu')return;paused=v;$('ps').classList.toggle('h',!v)}
+function rcOpen(){rs();on=true;paused=false;V.style.display='block';last=performance.now();acc=0;start();raf=requestAnimationFrame(loop)}
+window.rcClose=()=>{on=false;cancelAnimationFrame(raf);V.style.display='none';Object.keys(K).forEach(k=>K[k]=0);jend();send();$('ps').classList.add('h');$('rs').classList.add('h');$('cd').textContent=''};
+window.rcStart=()=>{$('ps').classList.add('h');paused=false;start()};window.rcResume=()=>pause(false);
+$('pb').onclick=()=>pause(true);
+document.getElementById('fun-race').addEventListener('click',rcOpen);
+
 })();
 </script>
 </body>
