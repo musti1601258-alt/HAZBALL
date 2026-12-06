@@ -15423,5 +15423,24 @@ window.HZ_SFX={tribun:"SUQzBAAAAAAAN1RQRTEAAAAKAAADQXVkaW9MYWIAVFNTRQAAAA8AAANMY
 <div class="yk-acts"><button type="button" class="primary-btn" id="yk-play">MAÇI OYNA</button><button type="button" class="hud-btn" id="yk-sim">MAÇI SİMÜLE ET</button><button type="button" class="primary-btn" id="yk-next">SONRAKİ TUR</button><button type="button" class="hud-btn" id="yk-new">YENİ TURNUVA</button><button type="button" class="hud-btn" id="yk-close">KAPAT</button></div>
 </div>
 </div></div>
+<script>
+// Ölçüm göstergesi: yalnızca adresin sonuna ?fps eklenince görünür
+(function () {
+    if (!/[?&]fps/.test(location.search)) return;
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:99999;background:#000c;color:#0f0;font:700 12px monospace;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap';
+    document.body.appendChild(d);
+    var last = performance.now(), t0 = last, n = 0, worst = 0, slow = 0;
+    (function f(now) {
+        now = now || performance.now();
+        var dt = now - last; last = now; n++; if (dt > worst) worst = dt; if (dt > 25) slow++;
+        if (now - t0 >= 2000) {
+            d.textContent = 'v3 | FPS ' + Math.round(n * 1000 / (now - t0)) + ' | en uzun kare ' + Math.round(worst) + ' ms | geciken ' + slow;
+            t0 = now; n = 0; worst = 0; slow = 0;
+        }
+        requestAnimationFrame(f);
+    })();
+})();
+</script>
 </body>
 </html>
