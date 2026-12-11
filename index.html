@@ -19635,7 +19635,7 @@ function stepPhysics() {
                 // Sıradaki şarkıya geçiş (şarkı bitince): kısa fade-in ile başlar
                 au.addEventListener('ended', () => { idx++; load(); au.volume = 0; sync(); });
 
-                // Bağlam: kariyer ya da eğlence girilince 2. şarkı, turnuva girilince 4. şarkı; ilk açılışta 1-2-3-4 sırası
+                // Bağlam: kariyer ya da eğlence girilince 3. şarkı, turnuva girilince 5. şarkı; ilk açılışta 1-2-3-4-5 sırası
                 let lastCtx = 'menu';
                 const vis = id => { const e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); };
                 const curCtx = () => vis('wc-modal') ? 'tournament'
@@ -19648,7 +19648,7 @@ function stepPhysics() {
                         const c = curCtx();
                         if (c !== lastCtx) {
                             lastCtx = c;
-                            const w = c === 'career' || c === 'fun' ? 1 : c === 'tournament' ? 3 : -1;
+                            const w = c === 'career' || c === 'fun' ? 2 : c === 'tournament' ? 4 : -1;
                             if (w >= 0 && tracks.length > w && !(au.src && idx % tracks.length === w)) {   // zaten o şarkı çalıyorsa baştan başlatma
                                 idx = w;
                                 if (want && !au.paused) {
